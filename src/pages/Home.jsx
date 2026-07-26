@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from "react";
 import { Link } from "react-router-dom";
+import BACKGROUND_IMAGE from "../images/image.png";
 import {
   Home,
   Search,
@@ -25,8 +26,7 @@ import { PROJECTS } from "../data/projects";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { useDocumentTitle } from "../hooks/useDocumentTitle.js";
 
-const BACKGROUND_IMAGE =
-  "https://images.unsplash.com/photo-1613977257363-707ba9348227?q=80&w=1600&auto=format&fit=crop";
+
 const AVATAR_IMAGE = "https://i.pravatar.cc/150?img=47";
 const AVATAR_2 = "https://i.pravatar.cc/150?img=12";
 const AVATAR_3 = "https://i.pravatar.cc/150?img=32";
@@ -60,6 +60,8 @@ export default function HomePage() {
           alt="Fond portfolio"
           className="absolute inset-0 w-full h-full object-cover"
         />
+
+        <div className="absolute inset-0 bg-black/60" />
         <div className="absolute inset-0 bg-gradient-to-b from-slate-900/35 via-slate-900/5 to-slate-950/55" />
         <div className="absolute inset-0 bg-gradient-to-r from-slate-900/45 via-slate-900/15 to-transparent" />
 
