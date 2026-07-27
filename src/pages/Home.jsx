@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from "react";
 import { Link } from "react-router-dom";
-import BACKGROUND_IMAGE from "../images/image.png";
+import backgroundImage from "../images/image.png";
 import {
   Home,
   Search,
@@ -15,17 +15,15 @@ import {
   Zap,
   ChevronDown,
   ArrowUpRight,
-  Heart,
-  MessageCircle,
   Ruler,
   Briefcase,
   LayoutGrid,
   X,
+  CheckCircle2,
 } from "lucide-react";
 import { PROJECTS } from "../data/projects";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { useDocumentTitle } from "../hooks/useDocumentTitle.js";
-
 
 const AVATAR_IMAGE = "https://i.pravatar.cc/150?img=47";
 const AVATAR_2 = "https://i.pravatar.cc/150?img=12";
@@ -56,7 +54,7 @@ export default function HomePage() {
       {/* ===== BANNIÈRE PLEIN ÉCRAN ===== */}
       <div className="relative w-full h-screen min-h-[640px] overflow-hidden">
         <img
-          src={BACKGROUND_IMAGE}
+          src={backgroundImage}
           alt="Fond portfolio"
           className="absolute inset-0 w-full h-full object-cover"
         />
@@ -157,37 +155,15 @@ export default function HomePage() {
         </div>
 
         {/* Carte projet (droite) — desktop uniquement */}
-        <Link
-          to={`/projects/${featured.slug}`}
-          className={`hidden lg:block absolute top-[26%] right-6 xl:right-10 w-[300px] rounded-[26px] p-5 hover:-translate-y-1 transition ${glassWhite}`}
-        >
-          <FeatureCardContent project={featured} />
-        </Link>
+        <div className="hidden lg:block absolute top-[34%] right-6 xl:right-10">
+          <StockFlowFeatureCard project={featured} />
+        </div>
 
         {/* Carte à propos (gauche) — desktop uniquement */}
         <div
           className={`hidden lg:block absolute left-28 bottom-6 w-[320px] rounded-[28px] p-6 ${glassWhite}`}
         >
           <StatsCardContent />
-        </div>
-
-        {/* Boutons flottants (bas droite) — desktop uniquement */}
-        <div className="hidden lg:flex absolute right-10 bottom-6 items-end gap-2.5">
-          <div className={`flex items-center gap-1.5 rounded-full px-3.5 py-2 mb-11 ${glassWhite}`}>
-            <Heart size={14} className="text-[#191a23]" />
-            <span className="text-xs font-semibold text-[#191a23]">1.2K</span>
-          </div>
-          <div className={`flex items-center gap-1.5 rounded-full px-3.5 py-2 mb-24 -ml-36 ${glassWhite}`}>
-            <MessageCircle size={14} className="text-[#191a23]" />
-            <span className="text-xs font-semibold text-[#191a23]">87</span>
-          </div>
-          <Link
-            to="/contact"
-            title="Me contacter"
-            className="w-16 h-16 rounded-full bg-[#4c3bcf] text-white font-bold text-xl flex items-center justify-center border-4 border-white/85 hover:scale-105 transition"
-          >
-            S
-          </Link>
         </div>
       </div>
 
@@ -198,22 +174,6 @@ export default function HomePage() {
         </Link>
         <div className={`rounded-[28px] p-6 ${glassWhite}`}>
           <StatsCardContent />
-        </div>
-        <div className="flex items-center justify-center gap-4">
-          <div className={`flex items-center gap-1.5 rounded-full px-4 py-2 ${glassWhite}`}>
-            <Heart size={14} className="text-[#191a23]" />
-            <span className="text-xs font-semibold text-[#191a23]">1.2K</span>
-          </div>
-          <div className={`flex items-center gap-1.5 rounded-full px-4 py-2 ${glassWhite}`}>
-            <MessageCircle size={14} className="text-[#191a23]" />
-            <span className="text-xs font-semibold text-[#191a23]">87</span>
-          </div>
-          <Link
-            to="/contact"
-            className="w-14 h-14 rounded-full bg-[#4c3bcf] text-white font-bold text-lg flex items-center justify-center border-4 border-white/85"
-          >
-            S
-          </Link>
         </div>
         {/* Recherche accessible aussi sur mobile */}
         <button
@@ -329,7 +289,61 @@ function SearchOverlay({ onClose }) {
   );
 }
 
-/* ---------- Contenu des cartes ---------- */
+/* ---------- Carte StockFlow (glassmorphism avec découpe de coin, sans logo) ---------- */
+
+// Le clip-path est la seule propriété qui reste en style inline : Tailwind
+// n'a pas d'utilitaire pour un découpage de forme personnalisé en SVG path.
+const CARD_NOTCH_CLIP_PATH =
+  "path('M 65 0 L 330 0 C 365 0, 395 30, 395 65 L 395 355 C 395 390, 365 420, 330 420 L 195 420 C 175 420, 155 385, 145 355 C 130 305, 90 265, 40 252 C 10 245, 0 225, 0 205 L 0 65 C 0 30, 30 0, 65 0 Z')";
+
+function StockFlowFeatureCard({ project }) {
+  return (
+    <Link
+      to={`/projects/${project.slug}`}
+      className="group block w-[395px] h-[420px] relative"
+    >
+      {/* Calque 1 : uniquement la forme découpée (pas de flou ici) */}
+      <div
+        className="absolute inset-0 overflow-hidden group-hover:-translate-y-1 transition"
+        style={{ clipPath: CARD_NOTCH_CLIP_PATH }}
+      >
+        {/* Calque 2 : le flou, à l'intérieur du calque découpé */}
+        <div className="absolute inset-0 bg-white/30 backdrop-blur-[50px] backdrop-saturate-[180%] border border-white/50" />
+      </div>
+
+      {/* Calque 3 : le contenu, par-dessus, avec la même découpe */}
+      <div
+        className="absolute inset-0 pt-10 pr-9 pb-9 pl-10 text-[#171520]"
+        style={{ clipPath: CARD_NOTCH_CLIP_PATH }}
+      >
+        <div className="absolute top-9 right-9 w-11 h-11 rounded-full bg-[#171520] text-white flex items-center justify-center">
+          <ArrowUpRight size={18} />
+        </div>
+
+        <h3 className="text-[22px] font-bold mb-1.5 tracking-tight">{project.title}</h3>
+        <div className="flex items-start gap-1.5 text-[#4b4656] text-[13.5px] font-medium mb-7">
+          <LayoutGrid size={15} className="mt-0.5 flex-shrink-0" />
+          <span>{project.stack}</span>
+        </div>
+
+        <p className="text-[13.5px] leading-[1.55] text-[#3d3847] mb-6 max-w-[95%]">
+          {project.summary}
+        </p>
+
+        <div className="space-y-2.5 pl-[100px] pt-4 border-t border-black/10">
+          {project.highlights.map((h) => (
+            <div key={h} className="flex items-center gap-2 text-[13.5px] font-medium text-[#24212c]">
+              <CheckCircle2 size={16} className="text-[#4c3bcf] flex-shrink-0" />
+              <span>{h}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </Link>
+  );
+}
+
+/* ---------- Contenu des cartes (utilisé pour la version mobile) ---------- */
 
 function FeatureCardContent({ project }) {
   return (
