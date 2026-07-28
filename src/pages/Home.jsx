@@ -24,6 +24,8 @@ import {
 import { PROJECTS } from "../data/projects";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { useDocumentTitle } from "../hooks/useDocumentTitle.js";
+import { useLanguage } from "../context/LanguageContext.jsx";
+import LanguageSwitcher from "../components/LanguageSwitcher.jsx";
 
 const AVATAR_IMAGE = "https://i.pravatar.cc/150?img=47";
 const AVATAR_2 = "https://i.pravatar.cc/150?img=12";
@@ -48,6 +50,7 @@ export default function HomePage() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const { theme, setTheme } = useTheme();
+  const { t } = useLanguage();
 
   return (
     <div className="relative w-full">
@@ -86,7 +89,7 @@ export default function HomePage() {
             )}
           </div>
 
-          <Link to="/contact" title="Me contacter">
+          <Link to="/about" title={t("nav_about")}>
             <img
               src={AVATAR_IMAGE}
               alt="Photo de profil"
@@ -95,6 +98,8 @@ export default function HomePage() {
           </Link>
 
           <div className="flex-1" />
+
+          <LanguageSwitcher variant="dark" />
 
           <SideExternal href={GITHUB_URL} title="GitHub">
             <Github size={18} />
@@ -119,38 +124,36 @@ export default function HomePage() {
             to="/projects"
             className="h-12 lg:h-[52px] px-6 lg:px-7 rounded-full bg-[#191a23] text-white font-medium text-sm whitespace-nowrap flex-shrink-0 flex items-center justify-center hover:scale-105 transition"
           >
-            Projets
+            {t("nav_projects")}
           </Link>
 
           <div
             className={`hidden lg:flex items-center h-14 rounded-full flex-1 px-2 ${glass}`}
           >
-            <FilterField icon={<MapPin size={15} />} label="Basé à" value="Rabat, Maroc" />
+            <FilterField icon={<MapPin size={15} />} label={t("filter_location")} value="Rabat, Maroc" />
             <Divider />
-            <FilterField icon={<Code size={15} />} label="Stack" value="React · Laravel" />
+            <FilterField icon={<Code size={15} />} label={t("filter_stack")} value="React · Laravel" />
             <Divider />
-            <FilterField icon={<Zap size={15} />} label="Passion" value="Cybersécurité & IA" last />
+            <FilterField icon={<Zap size={15} />} label={t("filter_passion")} value={t("filter_passion_value")} last />
           </div>
 
           <Link
             to="/contact"
             className="hidden sm:flex items-center justify-center h-12 lg:h-[52px] px-6 lg:px-7 rounded-full bg-white/90 text-[#191a23] font-medium text-sm whitespace-nowrap flex-shrink-0 hover:scale-105 transition"
           >
-            Contact
+            {t("nav_contact")}
           </Link>
         </div>
 
         {/* Titre & accroche */}
         <div className="absolute top-28 md:top-36 lg:top-40 left-4 md:left-24 lg:left-28 right-4 lg:right-[420px]">
           <h1 className="font-serif font-medium text-white leading-[1.05] text-4xl sm:text-5xl md:text-6xl lg:text-7xl">
-            Une Nouvelle
+            {t("hero_title_line1")}
             <br />
-            Façon De Créer
+            {t("hero_title_line2")}
           </h1>
           <p className="mt-5 max-w-sm text-white/75 text-sm leading-relaxed">
-            Développeur full-stack avec une solide expertise en interfaces
-            modernes et architectures performantes. J'accompagne les projets
-            de leur conception à leur mise en production.
+            {t("hero_intro")}
           </p>
         </div>
 
@@ -181,8 +184,11 @@ export default function HomePage() {
           className={`w-full flex items-center gap-2 rounded-full px-5 py-3 text-sm text-[#191a23] ${glassWhite}`}
         >
           <Search size={16} />
-          Rechercher un projet...
+          {t("search_placeholder")}
         </button>
+        <div className="flex justify-center">
+          <LanguageSwitcher variant="light" />
+        </div>
       </div>
 
       {/* ===== RECHERCHE ===== */}
@@ -220,6 +226,7 @@ function NotificationsPanel({ onClose }) {
 /* ---------- Recherche ---------- */
 
 function SearchOverlay({ onClose }) {
+  const { t } = useLanguage();
   const [query, setQuery] = useState("");
 
   const results = useMemo(() => {
@@ -249,7 +256,7 @@ function SearchOverlay({ onClose }) {
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Rechercher par titre, stack ou domaine..."
+            placeholder={t("search_placeholder")}
             className="flex-1 outline-none text-sm text-[#191a23] placeholder:text-[#191a23]/40"
           />
           <button
@@ -264,7 +271,7 @@ function SearchOverlay({ onClose }) {
         <div className="max-h-[60vh] overflow-y-auto p-2">
           {results.length === 0 && (
             <p className="text-sm text-[#5a5e6b] text-center py-8">
-              Aucun projet ne correspond à "{query}".
+              {t("search_no_results", { query })}
             </p>
           )}
           {results.map((project) => (
@@ -302,34 +309,28 @@ function StockFlowFeatureCard({ project }) {
       to={`/projects/${project.slug}`}
       className="group block w-[395px] h-[420px] relative"
     >
-      {/* Calque 1 : uniquement la forme découpée (pas de flou ici) */}
       <div
-        className="absolute inset-0 overflow-hidden group-hover:-translate-y-1 transition"
+        className="absolute inset-0 bg-white/50 backdrop-blur-2xl backdrop-saturate-150 border border-white/50 shadow-[0_30px_60px_rgba(0,0,0,0.15)] pt-10 pr-9 pb-9 pl-10 text-[#171520] group-hover:-translate-y-1 transition"
         style={{ clipPath: CARD_NOTCH_CLIP_PATH }}
       >
-        {/* Calque 2 : le flou, à l'intérieur du calque découpé */}
-        <div className="absolute inset-0 bg-white/30 backdrop-blur-[50px] backdrop-saturate-[180%] border border-white/50" />
-      </div>
-
-      {/* Calque 3 : le contenu, par-dessus, avec la même découpe */}
-      <div
-        className="absolute inset-0 pt-10 pr-9 pb-9 pl-10 text-[#171520]"
-        style={{ clipPath: CARD_NOTCH_CLIP_PATH }}
-      >
+        {/* Bouton flèche */}
         <div className="absolute top-9 right-9 w-11 h-11 rounded-full bg-[#171520] text-white flex items-center justify-center">
           <ArrowUpRight size={18} />
         </div>
 
+        {/* Titre + tag */}
         <h3 className="text-[22px] font-bold mb-1.5 tracking-tight">{project.title}</h3>
         <div className="flex items-start gap-1.5 text-[#4b4656] text-[13.5px] font-medium mb-7">
           <LayoutGrid size={15} className="mt-0.5 flex-shrink-0" />
           <span>{project.stack}</span>
         </div>
 
+        {/* Description */}
         <p className="text-[13.5px] leading-[1.55] text-[#3d3847] mb-6 max-w-[95%]">
           {project.summary}
         </p>
 
+        {/* Points clés, alignés à droite de la zone découpée */}
         <div className="space-y-2.5 pl-[100px] pt-4 border-t border-black/10">
           {project.highlights.map((h) => (
             <div key={h} className="flex items-center gap-2 text-[13.5px] font-medium text-[#24212c]">
@@ -375,21 +376,20 @@ function FeatureCardContent({ project }) {
 }
 
 function StatsCardContent() {
+  const { t } = useLanguage();
   return (
     <>
       <h3 className="m-0 text-[17px] font-semibold text-[#191a23]">
-        Pourquoi collaborer avec moi ?
+        {t("stats_title")}
       </h3>
       <p className="text-[12.5px] text-[#5a5e6b] leading-relaxed my-2 mb-4">
-        J'allie expertise technique et vision produit pour livrer des
-        solutions robustes, évolutives et élégantes. Chaque projet est une
-        opportunité de créer de la valeur durable.
+        {t("stats_text")}
       </p>
 
       <div className="flex items-center justify-between">
         <div className="flex items-baseline gap-1.5">
           <span className="text-[30px] font-bold text-[#191a23]">{PROJECTS.length}+</span>
-          <span className="text-xs text-[#5a5e6b]">Projets</span>
+          <span className="text-xs text-[#5a5e6b]">{t("stats_count_label")}</span>
         </div>
 
         <div className="flex items-center">
