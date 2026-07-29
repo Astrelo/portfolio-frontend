@@ -3,12 +3,15 @@ import { Link, useParams, Navigate } from "react-router-dom";
 import { ArrowLeft, CheckCircle2, Github, ImageOff } from "lucide-react";
 import { PROJECTS } from "../data/projects";
 import { useDocumentTitle } from "../hooks/useDocumentTitle.js";
+import { useLanguage } from "../context/LanguageContext.jsx";
+import LanguageSwitcher from "../components/LanguageSwitcher.jsx";
 
 export default function ProjectDetailPage() {
   const { slug } = useParams();
   const project = PROJECTS.find((p) => p.slug === slug);
+  const { t } = useLanguage();
 
-  useDocumentTitle(project ? project.title : "Projet introuvable");
+  useDocumentTitle(project ? project.title : t("notfound_title"));
 
   if (!project) {
     return <Navigate to="/projects" replace />;
@@ -16,14 +19,15 @@ export default function ProjectDetailPage() {
 
   return (
     <div className="min-h-screen bg-white text-[#0d0e15] dark:bg-[#0d0e15] dark:text-white transition-colors">
-      <header className="max-w-3xl mx-auto px-6 md:px-10 pt-10 pb-6">
+      <header className="max-w-3xl mx-auto px-6 md:px-10 pt-10 pb-6 flex items-center justify-between">
         <Link
           to="/projects"
           className="flex items-center gap-2 text-sm text-black/60 dark:text-white/60 hover:text-black dark:hover:text-white transition w-fit"
         >
           <ArrowLeft size={16} />
-          Tous les projets
+          {t("nav_projects")}
         </Link>
+        <LanguageSwitcher variant="light" />
       </header>
 
       <main className="max-w-3xl mx-auto px-6 md:px-10 pb-24">
@@ -33,7 +37,7 @@ export default function ProjectDetailPage() {
           ) : (
             <div className="flex flex-col items-center gap-2 text-black/25 dark:text-white/25">
               <ImageOff size={28} />
-              <span className="text-xs">Capture à venir</span>
+              <span className="text-xs">{t("project_screenshot_soon")}</span>
             </div>
           )}
         </div>
@@ -48,7 +52,7 @@ export default function ProjectDetailPage() {
 
         <div className="rounded-3xl bg-black/[0.03] dark:bg-white/[0.04] border border-black/10 dark:border-white/10 p-6 md:p-8">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-black/50 dark:text-white/50 mb-4">
-            Points clés
+            {t("project_key_points")}
           </h2>
           <ul className="space-y-3">
             {project.highlights.map((h) => (
@@ -68,19 +72,19 @@ export default function ProjectDetailPage() {
             className="flex items-center gap-2 px-6 py-3 rounded-full bg-[#0d0e15] text-white dark:bg-white dark:text-[#0d0e15] font-medium text-sm hover:scale-105 transition"
           >
             <Github size={16} />
-            Voir le code sur GitHub
+            {t("project_view_repo")}
           </a>
           <Link
             to="/contact"
             className="px-6 py-3 rounded-full border border-black/20 dark:border-white/20 text-black dark:text-white font-medium text-sm hover:bg-black/5 dark:hover:bg-white/10 transition"
           >
-            Discuter de ce projet
+            {t("project_discuss")}
           </Link>
           <Link
             to="/projects"
             className="px-6 py-3 rounded-full border border-black/20 dark:border-white/20 text-black dark:text-white font-medium text-sm hover:bg-black/5 dark:hover:bg-white/10 transition"
           >
-            Voir d'autres projets
+            {t("project_see_others")}
           </Link>
         </div>
       </main>

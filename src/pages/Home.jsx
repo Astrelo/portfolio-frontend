@@ -26,6 +26,7 @@ import { useTheme } from "../context/ThemeContext.jsx";
 import { useDocumentTitle } from "../hooks/useDocumentTitle.js";
 import { useLanguage } from "../context/LanguageContext.jsx";
 import LanguageSwitcher from "../components/LanguageSwitcher.jsx";
+import { useVisitCount } from "../hooks/useVisitCount.js";
 
 const AVATAR_IMAGE = "https://i.pravatar.cc/150?img=47";
 const AVATAR_2 = "https://i.pravatar.cc/150?img=12";
@@ -51,6 +52,7 @@ export default function HomePage() {
   const [notifOpen, setNotifOpen] = useState(false);
   const { theme, setTheme } = useTheme();
   const { t } = useLanguage();
+  const visitCount = useVisitCount();
 
   return (
     <div className="relative w-full">
@@ -168,6 +170,17 @@ export default function HomePage() {
         >
           <StatsCardContent />
         </div>
+
+        {/* Compteur de visites réel (backend) — n'affiche rien tant que
+            l'API n'a pas répondu, pour éviter un chiffre à 0 trompeur */}
+        {visitCount && (
+          <div
+            className={`hidden lg:flex absolute right-10 bottom-6 items-center gap-1.5 rounded-full px-3.5 py-2 ${glassWhite}`}
+          >
+            <span className="text-xs font-semibold text-[#191a23]">{visitCount.total}</span>
+            <span className="text-xs text-[#5a5e6b]">visites</span>
+          </div>
+        )}
       </div>
 
       {/* ===== VERSION MOBILE / TABLETTE : cartes empilées en flux normal ===== */}

@@ -3,32 +3,38 @@ import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowUpRight, Github, ImageOff } from "lucide-react";
 import { PROJECTS } from "../data/projects";
 import { useDocumentTitle } from "../hooks/useDocumentTitle.js";
+import { useLanguage } from "../context/LanguageContext.jsx";
+import LanguageSwitcher from "../components/LanguageSwitcher.jsx";
 
 export default function ProjectsPage() {
-  useDocumentTitle("Mes Projets");
+  const { t } = useLanguage();
+  useDocumentTitle(t("projects_title"));
+
   return (
     <div className="min-h-screen bg-white text-[#0d0e15] dark:bg-[#0d0e15] dark:text-white transition-colors">
-      <header className="max-w-6xl mx-auto px-6 md:px-10 pt-10 pb-6 flex items-center justify-between">
+      <header className="max-w-6xl mx-auto px-6 md:px-10 pt-10 pb-6 flex items-center justify-between gap-4">
         <Link
           to="/"
           className="flex items-center gap-2 text-sm text-black/60 dark:text-white/60 hover:text-black dark:hover:text-white transition"
         >
           <ArrowLeft size={16} />
-          Accueil
+          {t("nav_home")}
         </Link>
-        <Link
-          to="/contact"
-          className="text-sm font-medium px-5 py-2.5 rounded-full bg-[#0d0e15] text-white dark:bg-white dark:text-[#0d0e15] hover:scale-105 transition"
-        >
-          Contact
-        </Link>
+        <div className="flex items-center gap-3">
+          <LanguageSwitcher variant="light" />
+          <Link
+            to="/contact"
+            className="text-sm font-medium px-5 py-2.5 rounded-full bg-[#0d0e15] text-white dark:bg-white dark:text-[#0d0e15] hover:scale-105 transition"
+          >
+            {t("nav_contact")}
+          </Link>
+        </div>
       </header>
 
       <main className="max-w-6xl mx-auto px-6 md:px-10 pb-24">
-        <h1 className="font-serif text-4xl md:text-5xl font-medium mb-3">Mes Projets</h1>
+        <h1 className="font-serif text-4xl md:text-5xl font-medium mb-3">{t("projects_title")}</h1>
         <p className="text-black/60 dark:text-white/60 max-w-xl mb-12">
-          Une sélection de projets académiques et personnels, du développement
-          full-stack à la cybersécurité réseau.
+          {t("projects_subtitle")}
         </p>
 
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -48,7 +54,7 @@ export default function ProjectsPage() {
                 ) : (
                   <div className="flex flex-col items-center gap-2 text-black/25 dark:text-white/25">
                     <ImageOff size={22} />
-                    <span className="text-[11px]">Capture à venir</span>
+                    <span className="text-[11px]">{t("project_screenshot_soon")}</span>
                   </div>
                 )}
               </div>
@@ -69,14 +75,14 @@ export default function ProjectsPage() {
                       href={project.repoUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      title="Voir le code sur GitHub"
+                      title={t("project_view_repo")}
                       className="w-8 h-8 rounded-full bg-black/5 dark:bg-white/10 flex items-center justify-center hover:bg-black/10 dark:hover:bg-white/20 transition"
                     >
                       <Github size={15} />
                     </a>
                     <Link
                       to={`/projects/${project.slug}`}
-                      title="Voir le détail"
+                      title={t("project_view_detail")}
                       className="w-8 h-8 rounded-full bg-black/5 dark:bg-white/10 flex items-center justify-center group-hover:bg-[#0d0e15] group-hover:text-white dark:group-hover:bg-white dark:group-hover:text-[#0d0e15] transition"
                     >
                       <ArrowUpRight size={15} />

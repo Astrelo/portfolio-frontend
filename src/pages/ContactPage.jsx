@@ -2,6 +2,8 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, Mail, Github, Linkedin, Send, Loader2 } from "lucide-react";
 import { useDocumentTitle } from "../hooks/useDocumentTitle.js";
+import { useLanguage } from "../context/LanguageContext.jsx";
+import LanguageSwitcher from "../components/LanguageSwitcher.jsx";
 
 const EMAIL = "zallaastrel@gmail.com";
 const GITHUB_URL = "https://github.com/Astrelo";
@@ -12,7 +14,8 @@ const LINKEDIN_URL = "https://www.linkedin.com/in/astrel-du-chemin-zalla-ngodi-4
 const API_BASE = import.meta.env.VITE_API_URL || "";
 
 export default function ContactPage() {
-  useDocumentTitle("Contact");
+  const { t } = useLanguage();
+  useDocumentTitle(t("contact_title"));
   const [form, setForm] = useState({ name: "", email: "", message: "" });
   const [status, setStatus] = useState("idle"); // idle | sending | sent | error
 
@@ -42,19 +45,19 @@ export default function ContactPage() {
 
   return (
     <div className="min-h-screen bg-white text-[#0d0e15] dark:bg-[#0d0e15] dark:text-white transition-colors">
-      <header className="max-w-3xl mx-auto px-6 md:px-10 pt-10 pb-6">
+      <header className="max-w-3xl mx-auto px-6 md:px-10 pt-10 pb-6 flex items-center justify-between">
         <Link to="/" className="flex items-center gap-2 text-sm text-black/60 dark:text-white/60 hover:text-black dark:hover:text-white transition w-fit">
           <ArrowLeft size={16} />
-          Accueil
+          {t("nav_home")}
         </Link>
+        <LanguageSwitcher variant="light" />
       </header>
 
       <main className="max-w-3xl mx-auto px-6 md:px-10 pb-24 grid md:grid-cols-2 gap-12">
         <div>
-          <h1 className="font-serif text-4xl md:text-5xl font-medium mb-4">Contact</h1>
+          <h1 className="font-serif text-4xl md:text-5xl font-medium mb-4">{t("contact_title")}</h1>
           <p className="text-black/60 dark:text-white/60 leading-relaxed mb-8">
-            Une question, une opportunité de stage, ou envie d'échanger sur un
-            projet ? Écris-moi directement ou passe par le formulaire.
+            {t("contact_intro")}
           </p>
 
           <div className="space-y-3">
@@ -90,16 +93,16 @@ export default function ContactPage() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="text-xs text-black/50 dark:text-white/50 mb-1.5 block">Nom</label>
-            <input required name="name" value={form.name} onChange={handleChange} className="w-full bg-black/[0.03] dark:bg-white/[0.04] border border-black/10 dark:border-white/10 rounded-xl px-4 py-3 text-sm outline-none focus:border-black/30 dark:focus:border-white/30 transition" placeholder="Ton nom" />
+            <label className="text-xs text-black/50 dark:text-white/50 mb-1.5 block">{t("contact_form_name")}</label>
+            <input required name="name" value={form.name} onChange={handleChange} className="w-full bg-black/[0.03] dark:bg-white/[0.04] border border-black/10 dark:border-white/10 rounded-xl px-4 py-3 text-sm outline-none focus:border-black/30 dark:focus:border-white/30 transition" />
           </div>
           <div>
-            <label className="text-xs text-black/50 dark:text-white/50 mb-1.5 block">Email</label>
-            <input required type="email" name="email" value={form.email} onChange={handleChange} className="w-full bg-black/[0.03] dark:bg-white/[0.04] border border-black/10 dark:border-white/10 rounded-xl px-4 py-3 text-sm outline-none focus:border-black/30 dark:focus:border-white/30 transition" placeholder="ton@email.com" />
+            <label className="text-xs text-black/50 dark:text-white/50 mb-1.5 block">{t("contact_form_email")}</label>
+            <input required type="email" name="email" value={form.email} onChange={handleChange} className="w-full bg-black/[0.03] dark:bg-white/[0.04] border border-black/10 dark:border-white/10 rounded-xl px-4 py-3 text-sm outline-none focus:border-black/30 dark:focus:border-white/30 transition" />
           </div>
           <div>
-            <label className="text-xs text-black/50 dark:text-white/50 mb-1.5 block">Message</label>
-            <textarea required name="message" value={form.message} onChange={handleChange} rows={5} className="w-full bg-black/[0.03] dark:bg-white/[0.04] border border-black/10 dark:border-white/10 rounded-xl px-4 py-3 text-sm outline-none focus:border-black/30 dark:focus:border-white/30 transition resize-none" placeholder="Ton message..." />
+            <label className="text-xs text-black/50 dark:text-white/50 mb-1.5 block">{t("contact_form_message")}</label>
+            <textarea required name="message" value={form.message} onChange={handleChange} rows={5} className="w-full bg-black/[0.03] dark:bg-white/[0.04] border border-black/10 dark:border-white/10 rounded-xl px-4 py-3 text-sm outline-none focus:border-black/30 dark:focus:border-white/30 transition resize-none" />
           </div>
           <button
             type="submit"
@@ -109,23 +112,23 @@ export default function ContactPage() {
             {status === "sending" ? (
               <>
                 <Loader2 size={16} className="animate-spin" />
-                Envoi en cours...
+                {t("contact_form_sending")}
               </>
             ) : (
               <>
                 <Send size={16} />
-                Envoyer
+                {t("contact_form_send")}
               </>
             )}
           </button>
           {status === "sent" && (
             <p className="text-xs text-emerald-600 dark:text-emerald-400 text-center">
-              Message envoyé ! Je te réponds dès que possible.
+              {t("contact_form_sent")}
             </p>
           )}
           {status === "error" && (
             <p className="text-xs text-red-500 text-center">
-              Une erreur est survenue. Écris-moi directement à {EMAIL}.
+              {t("contact_form_error")} {EMAIL}.
             </p>
           )}
         </form>
