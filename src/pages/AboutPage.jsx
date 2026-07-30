@@ -15,7 +15,7 @@ const PROFILE_PHOTO = profilePhoto;
 // CV : place ton fichier PDF dans le dossier public/ (ex: public/cv-astrel.pdf)
 // puis remplace le chemin ci-dessous. Tant que le fichier n'existe pas, les
 // boutons mèneront vers une page 404 — normal, il suffit d'ajouter le fichier.
-const CV_PATH = "/cv-astrel-zalla-ngodi.pdf";
+const CV_PATH = "/cv_zalla_astrel.pdf";
 
 const SKILLS = [
   "React",

@@ -1,66 +1,217 @@
+// Chaque champ traduisible (title, tag, summary, description, highlights) est
+// un objet {fr, en, ar, es, zh}. `stack`, `slug`, `repoUrl`, `image` restent
+// identiques dans toutes les langues (noms de technos, identifiants, liens).
+//
+// tp(field, lang) résout la bonne traduction, avec repli sur le français si
+// une langue n'a pas (encore) de traduction pour ce champ.
+export function tp(field, lang) {
+  return field[lang] || field.fr;
+}
+
 export const PROJECTS = [
   {
     slug: "telemedecine",
-    title: "Plateforme de Télémédecine",
     stack: "React · Laravel",
-    tag: "Full-Stack",
-    summary:
-      "Diagnostic assisté, gestion des données patients et détection précoce de pathologies.",
-    description:
-      "Application de télémédecine pensée pour le diagnostic assisté, la gestion sécurisée des données patients, des outils de prévention et de suivi, et la détection précoce de pathologies endémiques. Frontend React, backend Laravel.",
-    highlights: ["Diagnostic assisté", "Gestion des données patients", "Suivi & prévention"],
-    // TODO: remplace par le vrai nom du repo GitHub, ex: "telemedecine-app"
     repoUrl: "https://github.com/Astrelo/REMPLACE-PAR-LE-NOM-DU-REPO",
-    // TODO: place une capture dans public/projects/ et mets le chemin ici, ex: "/projects/telemedecine.png"
     image: null,
+    title: {
+      fr: "Plateforme de Télémédecine",
+      en: "Telemedicine Platform",
+      ar: "منصة الطب عن بُعد",
+      es: "Plataforma de Telemedicina",
+      zh: "远程医疗平台",
+    },
+    tag: {
+      fr: "Full-Stack",
+      en: "Full-Stack",
+      ar: "فُل ستاك",
+      es: "Full-Stack",
+      zh: "全栈",
+    },
+    summary: {
+      fr: "Diagnostic assisté, gestion des données patients et détection précoce de pathologies.",
+      en: "Assisted diagnosis, patient data management, and early detection of pathologies.",
+      ar: "تشخيص مساعد، إدارة بيانات المرضى، وكشف مبكر عن الأمراض.",
+      es: "Diagnóstico asistido, gestión de datos de pacientes y detección temprana de patologías.",
+      zh: "辅助诊断、患者数据管理与疾病早期筛查。",
+    },
+    description: {
+      fr: "Application de télémédecine pensée pour le diagnostic assisté, la gestion sécurisée des données patients, des outils de prévention et de suivi, et la détection précoce de pathologies endémiques. Frontend React, backend Laravel.",
+      en: "A telemedicine application designed for assisted diagnosis, secure patient data management, prevention and follow-up tools, and early detection of endemic diseases. React frontend, Laravel backend.",
+      ar: "تطبيق للطب عن بُعد مصمم للتشخيص المساعد، والإدارة الآمنة لبيانات المرضى، وأدوات الوقاية والمتابعة، والكشف المبكر عن الأمراض المتوطنة. الواجهة الأمامية بـ React والخلفية بـ Laravel.",
+      es: "Aplicación de telemedicina pensada para el diagnóstico asistido, la gestión segura de datos de pacientes, herramientas de prevención y seguimiento, y la detección temprana de patologías endémicas. Frontend en React, backend en Laravel.",
+      zh: "一款远程医疗应用，专注于辅助诊断、患者数据的安全管理、预防与随访工具，以及地方性疾病的早期筛查。前端使用 React，后端使用 Laravel。",
+    },
+    highlights: {
+      fr: ["Diagnostic assisté", "Gestion des données patients", "Suivi & prévention"],
+      en: ["Assisted diagnosis", "Patient data management", "Follow-up & prevention"],
+      ar: ["تشخيص مساعد", "إدارة بيانات المرضى", "المتابعة والوقاية"],
+      es: ["Diagnóstico asistido", "Gestión de datos de pacientes", "Seguimiento y prevención"],
+      zh: ["辅助诊断", "患者数据管理", "随访与预防"],
+    },
   },
   {
     slug: "rca-consulaire",
-    title: "Application Consulaire RCA",
     stack: "Laravel 12",
-    tag: "Backend",
-    summary:
-      "Portail de services consulaires pour l'Ambassade de Centrafrique au Maroc.",
-    description:
-      "Application web complète pour les services consulaires de l'Ambassade de la République Centrafricaine au Maroc. Gestion des dossiers, upload de documents, paiement en ligne, et accès par rôle (admin / agent / citoyen / visiteur). Page d'accueil publique aux couleurs du drapeau.",
-    highlights: ["Accès par rôle", "Dépôt de dossiers", "Paiement en ligne"],
     repoUrl: "https://github.com/Astrelo/REMPLACE-PAR-LE-NOM-DU-REPO",
     image: null,
+    title: {
+      fr: "Application Consulaire RCA",
+      en: "CAR Consular Application",
+      ar: "تطبيق قنصلي لجمهورية أفريقيا الوسطى",
+      es: "Aplicación Consular RCA",
+      zh: "中非共和国领事应用",
+    },
+    tag: {
+      fr: "Backend",
+      en: "Backend",
+      ar: "الخلفية",
+      es: "Backend",
+      zh: "后端",
+    },
+    summary: {
+      fr: "Portail de services consulaires pour l'Ambassade de Centrafrique au Maroc.",
+      en: "Consular services portal for the Central African Republic Embassy in Morocco.",
+      ar: "بوابة الخدمات القنصلية لسفارة أفريقيا الوسطى في المغرب.",
+      es: "Portal de servicios consulares para la Embajada de la República Centroafricana en Marruecos.",
+      zh: "中非共和国驻摩洛哥大使馆领事服务门户。",
+    },
+    description: {
+      fr: "Application web complète pour les services consulaires de l'Ambassade de la République Centrafricaine au Maroc. Gestion des dossiers, upload de documents, paiement en ligne, et accès par rôle (admin / agent / citoyen / visiteur). Page d'accueil publique aux couleurs du drapeau.",
+      en: "A complete web application for the consular services of the Central African Republic Embassy in Morocco. Case file management, document upload, online payment, and role-based access (admin / agent / citizen / visitor). Public homepage in the colors of the flag.",
+      ar: "تطبيق ويب متكامل للخدمات القنصلية لسفارة جمهورية أفريقيا الوسطى في المغرب. إدارة الملفات، رفع الوثائق، الدفع عبر الإنترنت، والوصول حسب الدور (مسؤول / وكيل / مواطن / زائر). صفحة رئيسية عامة بألوان العلم.",
+      es: "Aplicación web completa para los servicios consulares de la Embajada de la República Centroafricana en Marruecos. Gestión de expedientes, carga de documentos, pago en línea y acceso por rol (admin / agente / ciudadano / visitante). Página de inicio pública con los colores de la bandera.",
+      zh: "一款完整的网络应用，服务于中非共和国驻摩洛哥大使馆的领事事务。支持档案管理、文件上传、在线支付，以及基于角色的访问控制（管理员/办事员/公民/访客）。公共首页采用国旗配色。",
+    },
+    highlights: {
+      fr: ["Accès par rôle", "Dépôt de dossiers", "Paiement en ligne"],
+      en: ["Role-based access", "Case file submission", "Online payment"],
+      ar: ["الوصول حسب الدور", "إيداع الملفات", "الدفع عبر الإنترنت"],
+      es: ["Acceso por rol", "Presentación de expedientes", "Pago en línea"],
+      zh: ["基于角色的访问", "档案提交", "在线支付"],
+    },
   },
   {
     slug: "stockflow",
-    title: "StockFlow",
     stack: "Web app",
-    tag: "Gestion",
-    summary: "Application de gestion de stock avec tableau de bord complet.",
-    description:
-      "Application de gestion de stock construite en français : tableau de bord complet, opérations CRUD, export CSV, persistance des données, tarification en dirhams marocains (MAD).",
-    highlights: ["Tableau de bord", "Export CSV", "CRUD complet"],
     repoUrl: "https://github.com/Astrelo/REMPLACE-PAR-LE-NOM-DU-REPO",
     image: null,
+    title: {
+      fr: "StockFlow",
+      en: "StockFlow",
+      ar: "StockFlow",
+      es: "StockFlow",
+      zh: "StockFlow",
+    },
+    tag: {
+      fr: "Gestion",
+      en: "Management",
+      ar: "الإدارة",
+      es: "Gestión",
+      zh: "管理",
+    },
+    summary: {
+      fr: "Application de gestion de stock avec tableau de bord complet.",
+      en: "Stock management application with a complete dashboard.",
+      ar: "تطبيق لإدارة المخزون مع لوحة تحكم كاملة.",
+      es: "Aplicación de gestión de inventario con panel completo.",
+      zh: "带完整仪表盘的库存管理应用。",
+    },
+    description: {
+      fr: "Application de gestion de stock construite en français : tableau de bord complet, opérations CRUD, export CSV, persistance des données, tarification en dirhams marocains (MAD).",
+      en: "A stock management application built in French: full dashboard, CRUD operations, CSV export, data persistence, pricing in Moroccan dirhams (MAD).",
+      ar: "تطبيق لإدارة المخزون تم بناؤه باللغة الفرنسية: لوحة تحكم كاملة، عمليات CRUD، تصدير بصيغة CSV، حفظ البيانات، والتسعير بالدرهم المغربي.",
+      es: "Aplicación de gestión de inventario construida en francés: panel completo, operaciones CRUD, exportación a CSV, persistencia de datos, precios en dirhams marroquíes (MAD).",
+      zh: "一款以法语构建的库存管理应用：完整的仪表盘、CRUD 操作、CSV 导出、数据持久化，并以摩洛哥迪拉姆（MAD）计价。",
+    },
+    highlights: {
+      fr: ["Tableau de bord", "Export CSV", "CRUD complet"],
+      en: ["Dashboard", "CSV export", "Full CRUD"],
+      ar: ["لوحة تحكم", "تصدير CSV", "عمليات CRUD كاملة"],
+      es: ["Panel de control", "Exportación CSV", "CRUD completo"],
+      zh: ["仪表盘", "CSV 导出", "完整 CRUD"],
+    },
   },
   {
     slug: "siem-pfa",
-    title: "SIEM Intelligent (PFA)",
     stack: "Snort IDS · Random Forest",
-    tag: "Cybersécurité",
-    summary: "Système de détection d'intrusion combinant IDS et machine learning.",
-    description:
-      "Projet académique (PFA) implémentant un système SIEM intelligent combinant Snort IDS et un modèle de machine learning Random Forest, déployé sur un environnement de lab Debian/VMware.",
-    highlights: ["Snort IDS", "Random Forest", "Lab Debian/VMware"],
     repoUrl: "https://github.com/Astrelo/REMPLACE-PAR-LE-NOM-DU-REPO",
     image: null,
+    title: {
+      fr: "SIEM Intelligent (PFA)",
+      en: "Intelligent SIEM (PFA)",
+      ar: "نظام SIEM ذكي (مشروع أكاديمي)",
+      es: "SIEM Inteligente (PFA)",
+      zh: "智能 SIEM 系统（学术项目）",
+    },
+    tag: {
+      fr: "Cybersécurité",
+      en: "Cybersecurity",
+      ar: "الأمن السيبراني",
+      es: "Ciberseguridad",
+      zh: "网络安全",
+    },
+    summary: {
+      fr: "Système de détection d'intrusion combinant IDS et machine learning.",
+      en: "Intrusion detection system combining IDS and machine learning.",
+      ar: "نظام كشف التسلل يجمع بين IDS وتعلم الآلة.",
+      es: "Sistema de detección de intrusiones que combina IDS y machine learning.",
+      zh: "结合入侵检测系统与机器学习的检测方案。",
+    },
+    description: {
+      fr: "Projet académique (PFA) implémentant un système SIEM intelligent combinant Snort IDS et un modèle de machine learning Random Forest, déployé sur un environnement de lab Debian/VMware.",
+      en: "An academic project (PFA) implementing an intelligent SIEM system combining Snort IDS with a Random Forest machine learning model, deployed on a Debian/VMware lab environment.",
+      ar: "مشروع أكاديمي ينفذ نظام SIEM ذكي يجمع بين Snort IDS ونموذج تعلم آلي من نوع Random Forest، تم نشره على بيئة مختبر Debian/VMware.",
+      es: "Proyecto académico (PFA) que implementa un sistema SIEM inteligente combinando Snort IDS con un modelo de machine learning Random Forest, desplegado en un entorno de laboratorio Debian/VMware.",
+      zh: "一个学术项目，实现了结合 Snort IDS 与 Random Forest 机器学习模型的智能 SIEM 系统，部署在 Debian/VMware 实验环境中。",
+    },
+    highlights: {
+      fr: ["Snort IDS", "Random Forest", "Lab Debian/VMware"],
+      en: ["Snort IDS", "Random Forest", "Debian/VMware lab"],
+      ar: ["Snort IDS", "Random Forest", "مختبر Debian/VMware"],
+      es: ["Snort IDS", "Random Forest", "Laboratorio Debian/VMware"],
+      zh: ["Snort IDS", "Random Forest", "Debian/VMware 实验环境"],
+    },
   },
   {
     slug: "acl-vlan-pfe",
-    title: "ACL sur Réseau VLAN Multi-services (PFE)",
     stack: "GNS3 · Cisco · FortiGate",
-    tag: "Réseaux & Sécurité",
-    summary: "Projet de fin d'études sur la sécurisation d'un réseau VLAN multi-services.",
-    description:
-      "Projet de fin d'études Master 2 : implémentation d'ACL dans un réseau VLAN multi-services, avec un routeur Cisco IOSv en router-on-a-stick, un pare-feu FortiGate 8.0, Snort IDS, supervision Zabbix, un serveur web Alpine Linux et du scripting Python/Paramiko. Documenté dans un rapport LaTeX complet.",
-    highlights: ["Router-on-a-stick", "FortiGate + Snort", "Supervision Zabbix"],
     repoUrl: "https://github.com/Astrelo/REMPLACE-PAR-LE-NOM-DU-REPO",
     image: null,
+    title: {
+      fr: "ACL sur Réseau VLAN Multi-services (PFE)",
+      en: "ACLs on a Multi-Service VLAN Network (Capstone)",
+      ar: "قوائم ACL على شبكة VLAN متعددة الخدمات (مشروع التخرج)",
+      es: "ACL en una Red VLAN Multiservicio (Proyecto Final)",
+      zh: "多业务 VLAN 网络中的 ACL 配置（毕业设计）",
+    },
+    tag: {
+      fr: "Réseaux & Sécurité",
+      en: "Networks & Security",
+      ar: "الشبكات والأمن",
+      es: "Redes y Seguridad",
+      zh: "网络与安全",
+    },
+    summary: {
+      fr: "Projet de fin d'études sur la sécurisation d'un réseau VLAN multi-services.",
+      en: "Capstone project on securing a multi-service VLAN network.",
+      ar: "مشروع تخرج حول تأمين شبكة VLAN متعددة الخدمات.",
+      es: "Proyecto final de carrera sobre la seguridad de una red VLAN multiservicio.",
+      zh: "关于多业务 VLAN 网络安全加固的毕业设计项目。",
+    },
+    description: {
+      fr: "Projet de fin d'études Master 2 : implémentation d'ACL dans un réseau VLAN multi-services, avec un routeur Cisco IOSv en router-on-a-stick, un pare-feu FortiGate 8.0, Snort IDS, supervision Zabbix, un serveur web Alpine Linux et du scripting Python/Paramiko. Documenté dans un rapport LaTeX complet.",
+      en: "Master's capstone project: implementing ACLs in a multi-service VLAN network, with a Cisco IOSv router-on-a-stick, a FortiGate 8.0 firewall, Snort IDS, Zabbix monitoring, an Alpine Linux web server, and Python/Paramiko scripting. Documented in a full LaTeX report.",
+      ar: "مشروع تخرج لدرجة الماستر: تنفيذ قوائم ACL في شبكة VLAN متعددة الخدمات، باستخدام موجه Cisco IOSv بتقنية router-on-a-stick، وجدار حماية FortiGate 8.0، ونظام Snort IDS، ومراقبة Zabbix، وخادم ويب Alpine Linux، وبرمجة نصية بـ Python/Paramiko. موثّق في تقرير LaTeX كامل.",
+      es: "Proyecto final de Máster: implementación de ACL en una red VLAN multiservicio, con un router Cisco IOSv en modo router-on-a-stick, un firewall FortiGate 8.0, Snort IDS, monitorización con Zabbix, un servidor web Alpine Linux y scripting en Python/Paramiko. Documentado en un informe LaTeX completo.",
+      zh: "硕士毕业设计项目：在多业务 VLAN 网络中实施 ACL，使用 Cisco IOSv 路由器（router-on-a-stick 模式）、FortiGate 8.0 防火墙、Snort IDS、Zabbix 监控、Alpine Linux 网络服务器，以及 Python/Paramiko 脚本。完整记录于 LaTeX 报告中。",
+    },
+    highlights: {
+      fr: ["Router-on-a-stick", "FortiGate + Snort", "Supervision Zabbix"],
+      en: ["Router-on-a-stick", "FortiGate + Snort", "Zabbix monitoring"],
+      ar: ["Router-on-a-stick", "FortiGate + Snort", "مراقبة Zabbix"],
+      es: ["Router-on-a-stick", "FortiGate + Snort", "Monitorización Zabbix"],
+      zh: ["Router-on-a-stick 模式", "FortiGate + Snort", "Zabbix 监控"],
+    },
   },
 ];

@@ -1,13 +1,13 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { ArrowLeft, ArrowUpRight, Github, ImageOff } from "lucide-react";
-import { PROJECTS } from "../data/projects";
+import { PROJECTS, tp } from "../data/projects";
 import { useDocumentTitle } from "../hooks/useDocumentTitle.js";
 import { useLanguage } from "../context/LanguageContext.jsx";
 import LanguageSwitcher from "../components/LanguageSwitcher.jsx";
 
 export default function ProjectsPage() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   useDocumentTitle(t("projects_title"));
 
   return (
@@ -48,7 +48,7 @@ export default function ProjectsPage() {
                 {project.image ? (
                   <img
                     src={project.image}
-                    alt={project.title}
+                    alt={tp(project.title, lang)}
                     className="w-full h-full object-cover"
                   />
                 ) : (
@@ -61,11 +61,11 @@ export default function ProjectsPage() {
 
               <div className="p-6 flex flex-col flex-1">
                 <span className="inline-block text-[11px] font-medium tracking-wide uppercase text-[#4c3bcf] dark:text-[#8b7cf6] bg-[#4c3bcf]/10 dark:bg-[#4c3bcf]/15 px-2.5 py-1 rounded-full mb-4 w-fit">
-                  {project.tag}
+                  {tp(project.tag, lang)}
                 </span>
-                <h2 className="text-lg font-semibold mb-2">{project.title}</h2>
+                <h2 className="text-lg font-semibold mb-2">{tp(project.title, lang)}</h2>
                 <p className="text-sm text-black/55 dark:text-white/55 leading-relaxed flex-1">
-                  {project.summary}
+                  {tp(project.summary, lang)}
                 </p>
 
                 <div className="flex items-center justify-between mt-6 pt-4 border-t border-black/10 dark:border-white/10">

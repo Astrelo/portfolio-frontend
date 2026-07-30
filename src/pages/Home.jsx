@@ -5,6 +5,7 @@ import {
   Home,
   Search,
   FolderGit2,
+  Newspaper,
   Bell,
   Github,
   Linkedin,
@@ -21,7 +22,7 @@ import {
   X,
   CheckCircle2,
 } from "lucide-react";
-import { PROJECTS } from "../data/projects";
+import { PROJECTS, tp } from "../data/projects";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { useDocumentTitle } from "../hooks/useDocumentTitle.js";
 import { useLanguage } from "../context/LanguageContext.jsx";
@@ -70,7 +71,7 @@ export default function HomePage() {
 
         {/* Sidebar (masquée sur mobile) */}
         <div
-          className={`hidden md:flex absolute top-6 bottom-6 left-4 lg:left-6 w-14 lg:w-16 flex-col items-center py-5 gap-1.5 rounded-full ${glass}`}
+          className={`hidden md:flex absolute top-6 bottom-6 left-4 lg:left-6 w-14 lg:w-16 flex-col items-center py-5 gap-1.5 rounded-full z-30 ${glass}`}
         >
           <SideLink to="/" active title="Accueil">
             <Home size={18} />
@@ -80,6 +81,9 @@ export default function HomePage() {
           </SideIcon>
           <SideLink to="/projects" title="Voir tous les projets">
             <FolderGit2 size={18} />
+          </SideLink>
+          <SideLink to="/blog" title={t("nav_blog")}>
+            <Newspaper size={18} />
           </SideLink>
 
           <div className="relative">
@@ -160,13 +164,13 @@ export default function HomePage() {
         </div>
 
         {/* Carte projet (droite) — desktop uniquement */}
-        <div className="hidden lg:block absolute top-[34%] right-6 xl:right-10">
+        <div className="hidden lg:block absolute top-[34%] right-6 xl:right-10 z-10">
           <StockFlowFeatureCard project={featured} />
         </div>
 
         {/* Carte à propos (gauche) — desktop uniquement */}
         <div
-          className={`hidden lg:block absolute left-28 bottom-6 w-[320px] rounded-[28px] p-6 ${glassWhite}`}
+          className={`hidden lg:block absolute left-28 bottom-6 w-[320px] rounded-[28px] p-6 z-10 ${glassWhite}`}
         >
           <StatsCardContent />
         </div>
@@ -239,7 +243,7 @@ function NotificationsPanel({ onClose }) {
 /* ---------- Recherche ---------- */
 
 function SearchOverlay({ onClose }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const [query, setQuery] = useState("");
 
   const results = useMemo(() => {
@@ -247,12 +251,12 @@ function SearchOverlay({ onClose }) {
     if (!q) return PROJECTS;
     return PROJECTS.filter(
       (p) =>
-        p.title.toLowerCase().includes(q) ||
+        tp(p.title, lang).toLowerCase().includes(q) ||
         p.stack.toLowerCase().includes(q) ||
-        p.tag.toLowerCase().includes(q) ||
-        p.summary.toLowerCase().includes(q)
+        tp(p.tag, lang).toLowerCase().includes(q) ||
+        tp(p.summary, lang).toLowerCase().includes(q)
     );
-  }, [query]);
+  }, [query, lang]);
 
   return (
     <div
@@ -295,9 +299,9 @@ function SearchOverlay({ onClose }) {
               className="flex items-center justify-between gap-3 p-3.5 rounded-2xl hover:bg-black/[0.04] transition"
             >
               <div>
-                <div className="text-sm font-semibold text-[#191a23]">{project.title}</div>
+                <div className="text-sm font-semibold text-[#191a23]">{tp(project.title, lang)}</div>
                 <div className="text-xs text-[#5a5e6b] mt-0.5">
-                  {project.tag} · {project.stack}
+                  {tp(project.tag, lang)} · {project.stack}
                 </div>
               </div>
               <ArrowUpRight size={15} className="text-[#191a23]/40 flex-shrink-0" />
@@ -317,6 +321,7 @@ const CARD_NOTCH_CLIP_PATH =
   "path('M 65 0 L 330 0 C 365 0, 395 30, 395 65 L 395 355 C 395 390, 365 420, 330 420 L 195 420 C 175 420, 155 385, 145 355 C 130 305, 90 265, 40 252 C 10 245, 0 225, 0 205 L 0 65 C 0 30, 30 0, 65 0 Z')";
 
 function StockFlowFeatureCard({ project }) {
+  const { lang } = useLanguage();
   return (
     <Link
       to={`/projects/${project.slug}`}
@@ -332,7 +337,7 @@ function StockFlowFeatureCard({ project }) {
         </div>
 
         {/* Titre + tag */}
-        <h3 className="text-[22px] font-bold mb-1.5 tracking-tight">{project.title}</h3>
+        <h3 className="text-[22px] font-bold mb-1.5 tracking-tight">{tp(project.title, lang)}</h3>
         <div className="flex items-start gap-1.5 text-[#4b4656] text-[13.5px] font-medium mb-7">
           <LayoutGrid size={15} className="mt-0.5 flex-shrink-0" />
           <span>{project.stack}</span>
@@ -340,12 +345,12 @@ function StockFlowFeatureCard({ project }) {
 
         {/* Description */}
         <p className="text-[13.5px] leading-[1.55] text-[#3d3847] mb-6 max-w-[95%]">
-          {project.summary}
+          {tp(project.summary, lang)}
         </p>
 
         {/* Points clés, alignés à droite de la zone découpée */}
         <div className="space-y-2.5 pl-[100px] pt-4 border-t border-black/10">
-          {project.highlights.map((h) => (
+          {tp(project.highlights, lang).map((h) => (
             <div key={h} className="flex items-center gap-2 text-[13.5px] font-medium text-[#24212c]">
               <CheckCircle2 size={16} className="text-[#4c3bcf] flex-shrink-0" />
               <span>{h}</span>
@@ -360,11 +365,12 @@ function StockFlowFeatureCard({ project }) {
 /* ---------- Contenu des cartes (utilisé pour la version mobile) ---------- */
 
 function FeatureCardContent({ project }) {
+  const { lang } = useLanguage();
   return (
     <>
       <div className="flex items-start justify-between">
         <div>
-          <h3 className="m-0 text-[17px] font-semibold text-[#191a23]">{project.title}</h3>
+          <h3 className="m-0 text-[17px] font-semibold text-[#191a23]">{tp(project.title, lang)}</h3>
           <div className="flex items-center gap-1 mt-1.5 text-[#6b6f7d] text-xs">
             <MapPin size={13} />
             <span>{project.stack}</span>
@@ -375,10 +381,10 @@ function FeatureCardContent({ project }) {
         </div>
       </div>
 
-      <p className="text-[12.5px] text-[#5a5e6b] leading-relaxed my-3">{project.summary}</p>
+      <p className="text-[12.5px] text-[#5a5e6b] leading-relaxed my-3">{tp(project.summary, lang)}</p>
 
       <div className="flex items-center gap-3 border-t border-black/10 pt-3 text-[11.5px] text-[#3d3f49] flex-wrap">
-        {project.highlights.map((h) => (
+        {tp(project.highlights, lang).map((h) => (
           <span key={h} className="flex items-center gap-1">
             <LayoutGrid size={13} /> {h}
           </span>

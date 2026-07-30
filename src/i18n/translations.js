@@ -52,6 +52,11 @@ export const TRANSLATIONS = {
       "La page que tu cherches n'existe pas ou a été déplacée. Retourne à l'accueil ou jette un œil à mes projets.",
     notfound_back_home: "Retour à l'accueil",
     notfound_see_projects: "Voir mes projets",
+    nav_blog: "Blog",
+    blog_title: "Blog",
+    blog_subtitle: "Réflexions et retours d'expérience sur mes projets.",
+    blog_empty: "Aucun article publié pour l'instant.",
+    blog_back: "Tous les articles",
   },
 
   en: {
@@ -99,6 +104,11 @@ export const TRANSLATIONS = {
       "The page you're looking for doesn't exist or has been moved. Go back home or take a look at my projects.",
     notfound_back_home: "Back to home",
     notfound_see_projects: "See my projects",
+    nav_blog: "Blog",
+    blog_title: "Blog",
+    blog_subtitle: "Thoughts and lessons learned from my projects.",
+    blog_empty: "No posts published yet.",
+    blog_back: "All posts",
   },
 
   ar: {
@@ -146,6 +156,11 @@ export const TRANSLATIONS = {
       "الصفحة التي تبحث عنها غير موجودة أو تم نقلها. عد إلى الرئيسية أو ألق نظرة على مشاريعي.",
     notfound_back_home: "العودة للرئيسية",
     notfound_see_projects: "عرض مشاريعي",
+    nav_blog: "المدونة",
+    blog_title: "المدونة",
+    blog_subtitle: "أفكار ودروس مستفادة من مشاريعي.",
+    blog_empty: "لا توجد مقالات منشورة بعد.",
+    blog_back: "جميع المقالات",
   },
 
   es: {
@@ -193,6 +208,11 @@ export const TRANSLATIONS = {
       "La página que buscas no existe o ha sido movida. Vuelve al inicio o echa un vistazo a mis proyectos.",
     notfound_back_home: "Volver al inicio",
     notfound_see_projects: "Ver mis proyectos",
+    nav_blog: "Blog",
+    blog_title: "Blog",
+    blog_subtitle: "Reflexiones y aprendizajes de mis proyectos.",
+    blog_empty: "Aún no hay artículos publicados.",
+    blog_back: "Todos los artículos",
   },
 
   zh: {
@@ -237,5 +257,10 @@ export const TRANSLATIONS = {
     notfound_text: "你要找的页面不存在或已被移动。返回首页，或看看我的项目。",
     notfound_back_home: "返回首页",
     notfound_see_projects: "查看我的项目",
+    nav_blog: "博客",
+    blog_title: "博客",
+    blog_subtitle: "关于我项目的思考与经验总结。",
+    blog_empty: "暂无已发布的文章。",
+    blog_back: "所有文章",
   },
 };
