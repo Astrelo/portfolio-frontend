@@ -135,8 +135,8 @@ export const PROJECTS = [
   {
     slug: "siem-pfa",
     stack: "Snort IDS · Random Forest",
-    repoUrl: "https://github.com/Astrelo/REMPLACE-PAR-LE-NOM-DU-REPO",
-    image: null,
+    repoUrl: "https://github.com/Astrelo/Projet_PFA_SIEM_INTELLIGENT",
+    image: "/projects/architecture_siem.png",
     title: {
       fr: "SIEM Intelligent (PFA)",
       en: "Intelligent SIEM (PFA)",
@@ -177,7 +177,7 @@ export const PROJECTS = [
     slug: "acl-vlan-pfe",
     stack: "GNS3 · Cisco · FortiGate",
     repoUrl: "https://github.com/Astrelo/REMPLACE-PAR-LE-NOM-DU-REPO",
-    image: null,
+    image: "/projects/Architecture1.png",
     title: {
       fr: "ACL sur Réseau VLAN Multi-services (PFE)",
       en: "ACLs on a Multi-Service VLAN Network (Capstone)",
@@ -212,6 +212,47 @@ export const PROJECTS = [
       ar: ["Router-on-a-stick", "FortiGate + Snort", "مراقبة Zabbix"],
       es: ["Router-on-a-stick", "FortiGate + Snort", "Monitorización Zabbix"],
       zh: ["Router-on-a-stick 模式", "FortiGate + Snort", "Zabbix 监控"],
+    },
+  },
+  {
+    slug: "location-voitures",
+    stack: "Laravel",
+    repoUrl: "https://github.com/Astrelo/Application_Web_Location_Voiture",
+    image: "/projects/location_voit.png",
+    title: {
+      fr: "Application Web de Location de Voitures",
+      en: "Car Rental Web Application",
+      ar: "تطبيق ويب لتأجير السيارات",
+      es: "Aplicación Web de Alquiler de Coches",
+      zh: "汽车租赁网络应用",
+    },
+    tag: {
+      fr: "Backend",
+      en: "Backend",
+      ar: "الخلفية",
+      es: "Backend",
+      zh: "后端",
+    },
+    summary: {
+      fr: "Plateforme de location de véhicules avec réservation en ligne et gestion de flotte.",
+      en: "Vehicle rental platform with online booking and fleet management.",
+      ar: "منصة لتأجير المركبات مع الحجز عبر الإنترنت وإدارة الأسطول.",
+      es: "Plataforma de alquiler de vehículos con reserva en línea y gestión de flota.",
+      zh: "支持在线预订与车队管理的汽车租赁平台。",
+    },
+    description: {
+      fr: "Application web de location de voitures développée en Laravel : recherche et filtrage de véhicules, réservation en ligne, et interface d'administration pour gérer la flotte, la disponibilité et les tarifs.",
+      en: "A car rental web application built with Laravel: vehicle search and filtering, online booking, and an admin interface to manage the fleet, availability, and pricing.",
+      ar: "تطبيق ويب لتأجير السيارات مبني بواسطة Laravel: بحث وتصفية المركبات، الحجز عبر الإنترنت، وواجهة إدارية لإدارة الأسطول والتوفر والأسعار.",
+      es: "Aplicación web de alquiler de coches desarrollada con Laravel: búsqueda y filtrado de vehículos, reserva en línea, e interfaz de administración para gestionar la flota, la disponibilidad y las tarifas.",
+      zh: "一款基于 Laravel 开发的汽车租赁网络应用：车辆搜索与筛选、在线预订，以及用于管理车队、可用性和价格的后台管理界面。",
+    },
+    highlights: {
+      fr: ["Réservation en ligne", "Recherche & filtres", "Gestion de flotte"],
+      en: ["Online booking", "Search & filters", "Fleet management"],
+      ar: ["الحجز عبر الإنترنت", "بحث وتصفية", "إدارة الأسطول"],
+      es: ["Reserva en línea", "Búsqueda y filtros", "Gestión de flota"],
+      zh: ["在线预订", "搜索与筛选", "车队管理"],
     },
   },
 ];
