@@ -21,6 +21,7 @@ import {
   LayoutGrid,
   X,
   CheckCircle2,
+  Menu, // ← ajout
 } from "lucide-react";
 import { PROJECTS, tp } from "../data/projects";
 import { useTheme } from "../context/ThemeContext.jsx";
@@ -51,6 +52,7 @@ export default function HomePage() {
   useDocumentTitle(null); // page d'accueil : garde juste "Astrel Zalla Ngodi"
   const [searchOpen, setSearchOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false); // ← état
   const { theme, setTheme } = useTheme();
   const { t } = useLanguage();
   const visitCount = useVisitCount();
@@ -149,6 +151,15 @@ export default function HomePage() {
           >
             {t("nav_contact")}
           </Link>
+
+          {/* Bouton menu hamburger pour mobile */}
+          <button
+            onClick={() => setMobileMenuOpen(true)}
+            className="md:hidden w-12 h-12 rounded-full bg-white/20 backdrop-blur-sm text-white flex items-center justify-center hover:bg-white/30 transition"
+            aria-label="Ouvrir le menu"
+          >
+            <Menu size={24} />
+          </button>
         </div>
 
         {/* Titre & accroche */}
@@ -210,6 +221,17 @@ export default function HomePage() {
 
       {/* ===== RECHERCHE ===== */}
       {searchOpen && <SearchOverlay onClose={() => setSearchOpen(false)} />}
+
+      {/* ===== MENU MOBILE ===== */}
+      {mobileMenuOpen && (
+        <MobileMenu
+          onClose={() => setMobileMenuOpen(false)}
+          onSearch={() => {
+            setMobileMenuOpen(false);
+            setSearchOpen(true);
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -432,6 +454,146 @@ function StatsCardContent() {
         </div>
       </div>
     </>
+  );
+}
+
+/* ---------- Menu mobile (sidebar en overlay) ---------- */
+function MobileMenu({ onClose, onSearch }) {
+  const { theme, setTheme } = useTheme();
+  const { t } = useLanguage();
+
+  return (
+    <>
+      {/* Overlay opaque */}
+      <div
+        className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm md:hidden"
+        onClick={onClose}
+      />
+      {/* Panneau latéral */}
+      <div className="fixed top-0 left-0 bottom-0 z-50 w-64 bg-white/90 backdrop-blur-xl border-r border-white/20 shadow-2xl md:hidden flex flex-col p-5 animate-slide-in-left">
+        <div className="flex items-center justify-between mb-6">
+          <span className="text-sm font-bold text-[#191a23]">Menu</span>
+          <button
+            onClick={onClose}
+            className="w-9 h-9 rounded-full bg-black/5 hover:bg-black/10 flex items-center justify-center transition"
+          >
+            <X size={18} className="text-[#191a23]" />
+          </button>
+        </div>
+
+        <nav className="flex-1 space-y-1">
+          <MobileLink to="/" onClick={onClose} icon={<Home size={18} />}>
+            Accueil
+          </MobileLink>
+          <MobileLink as="button" onClick={onSearch} icon={<Search size={18} />}>
+            Rechercher
+          </MobileLink>
+          <MobileLink to="/projects" onClick={onClose} icon={<FolderGit2 size={18} />}>
+            Projets
+          </MobileLink>
+          <MobileLink to="/blog" onClick={onClose} icon={<Newspaper size={18} />}>
+            {t("nav_blog")}
+          </MobileLink>
+          <MobileLink to="/about" onClick={onClose} icon={<img src={AVATAR_IMAGE} alt="Profil" className="w-5 h-5 rounded-full object-cover" />}>
+            {t("nav_about")}
+          </MobileLink>
+          <MobileLink to="/contact" onClick={onClose} icon={<Briefcase size={18} />}>
+            {t("nav_contact")}
+          </MobileLink>
+        </nav>
+
+        <hr className="border-black/10 my-4" />
+
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-sm font-medium text-[#191a23]">Thème</span>
+            <div className="flex gap-1.5">
+              <button
+                onClick={() => setTheme("dark")}
+                className={`w-8 h-8 rounded-full flex items-center justify-center transition ${
+                  theme === "dark" ? "bg-[#191a23] text-white" : "bg-black/5 text-[#191a23]"
+                }`}
+              >
+                <Moon size={16} />
+              </button>
+              <button
+                onClick={() => setTheme("light")}
+                className={`w-8 h-8 rounded-full flex items-center justify-center transition ${
+                  theme === "light" ? "bg-[#191a23] text-white" : "bg-black/5 text-[#191a23]"
+                }`}
+              >
+                <SunMedium size={16} />
+              </button>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between">
+            <span className="text-sm font-medium text-[#191a23]">Langue</span>
+            <LanguageSwitcher variant="light" />
+          </div>
+
+          <div className="flex items-center gap-3 pt-2">
+            <a
+              href={GITHUB_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-9 h-9 rounded-full bg-black/5 hover:bg-black/10 flex items-center justify-center transition"
+            >
+              <Github size={18} className="text-[#191a23]" />
+            </a>
+            <a
+              href={LINKEDIN_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="w-9 h-9 rounded-full bg-black/5 hover:bg-black/10 flex items-center justify-center transition"
+            >
+              <Linkedin size={18} className="text-[#191a23]" />
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <style>{`
+        @keyframes slide-in-left {
+          from { transform: translateX(-100%); }
+          to { transform: translateX(0); }
+        }
+        .animate-slide-in-left {
+          animation: slide-in-left 0.25s ease-out;
+        }
+      `}</style>
+    </>
+  );
+}
+
+// Composant lien pour le menu mobile
+function MobileLink({ to, onClick, icon, children, as = "link" }) {
+  const content = (
+    <>
+      <span className="w-6 flex items-center justify-center text-[#5a5e6b]">{icon}</span>
+      <span className="text-sm font-medium text-[#191a23]">{children}</span>
+    </>
+  );
+
+  if (as === "button") {
+    return (
+      <button
+        onClick={onClick}
+        className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-black/5 transition"
+      >
+        {content}
+      </button>
+    );
+  }
+
+  return (
+    <Link
+      to={to}
+      onClick={onClick}
+      className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-black/5 transition"
+    >
+      {content}
+    </Link>
   );
 }
 
