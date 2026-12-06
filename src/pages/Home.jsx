@@ -1,263 +1,761 @@
-import React, { useState, useMemo } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import backgroundImage from "../images/image.png";
+import profilePhoto from "../images/profile.png";
 import {
   Home,
   Search,
   FolderGit2,
   Newspaper,
-  Bell,
   Github,
   Linkedin,
   Moon,
   SunMedium,
-  MapPin,
-  Code,
-  Zap,
-  ChevronDown,
-  ArrowUpRight,
-  Ruler,
-  Briefcase,
-  LayoutGrid,
+  Globe,
   X,
-  CheckCircle2,
-  Menu, // ← ajout
+  Network,
+  ShieldCheck,
+  Code,
+  Brain,
+  GraduationCap,
+  Download,
+  ArrowRight,
+  ArrowUpRight,
+  Mail,
+  MapPin,
+  ImageOff,
 } from "lucide-react";
 import { PROJECTS, tp } from "../data/projects";
+import { LANGUAGES } from "../i18n/translations.js";
 import { useTheme } from "../context/ThemeContext.jsx";
 import { useDocumentTitle } from "../hooks/useDocumentTitle.js";
 import { useLanguage } from "../context/LanguageContext.jsx";
-import LanguageSwitcher from "../components/LanguageSwitcher.jsx";
 import { useVisitCount } from "../hooks/useVisitCount.js";
-
-const AVATAR_IMAGE = "https://i.pravatar.cc/150?img=47";
-const AVATAR_2 = "https://i.pravatar.cc/150?img=12";
-const AVATAR_3 = "https://i.pravatar.cc/150?img=32";
 
 const GITHUB_URL = "https://github.com/Astrelo";
 const LINKEDIN_URL = "https://www.linkedin.com/in/astrel-du-chemin-zalla-ngodi-4b44a727a/";
+const EMAIL = "zallaastrel@gmail.com";
+const CV_PATH = "/cv_zalla_astrel.pdf";
 
-const glass = "bg-white/15 backdrop-blur-2xl border border-white/30";
-const glassWhite = "bg-white/80 backdrop-blur-2xl border border-white/60";
+/* ---------- Textes de cette page (5 langues) ---------- */
 
-const featured = PROJECTS.find((p) => p.slug === "stockflow");
+const H = {
+  fr: {
+    place: "Rabat, Maroc",
+    hero_l1: "Systèmes, réseaux",
+    hero_l2: "& cybersécurité",
+    hero_intro:
+      "Étudiant en Master 2 Administrateur systèmes et réseaux à SupMTI, je me forme à la conception et à la sécurisation des infrastructures réseau, et j'ai réalisé plusieurs applications web en complément.",
+    nav_skills: "Compétences",
+    nav_journey: "Parcours",
+    cta_projects: "Voir mes projets",
+    cta_cv: "Télécharger mon CV",
+    stat_projects: "Projets",
+    stat_domains: "Domaines",
+    skills_title: "Compétences",
+    skills_sub: "Ce que je pratique au quotidien, des réseaux au développement web.",
+    cat_net: "Réseaux",
+    cat_sec: "Cybersécurité",
+    cat_dev: "Développement",
+    cat_data: "Data & IA",
+    view_all: "Voir tous les projets",
+    journey_title: "Parcours",
+    j1_title: "Master 2 — Administrateur systèmes et réseaux",
+    j1_date: "2026 — en cours",
+    j2_title: "Master 1 — Systèmes d'Information et Big Data",
+    j2_date: "Terminé",
+    cta_title: "Travaillons ensemble",
+    cta_text: "Un stage, un projet, une question ? Je réponds avec plaisir.",
+    cta_write: "M'écrire",
+    footer_visits: "visites",
+    theme: "Changer de thème",
+    language: "Langue",
+  },
+  en: {
+    place: "Rabat, Morocco",
+    hero_l1: "Systems, networks",
+    hero_l2: "& cybersecurity",
+    hero_intro:
+      "Master's student in Systems and Network Administration at SupMTI, I am training in designing and securing network infrastructures, and I have built several web applications alongside.",
+    nav_skills: "Skills",
+    nav_journey: "Journey",
+    cta_projects: "View my projects",
+    cta_cv: "Download my CV",
+    stat_projects: "Projects",
+    stat_domains: "Areas",
+    skills_title: "Skills",
+    skills_sub: "What I work with day to day, from networks to web development.",
+    cat_net: "Networks",
+    cat_sec: "Cybersecurity",
+    cat_dev: "Development",
+    cat_data: "Data & AI",
+    view_all: "View all projects",
+    journey_title: "Journey",
+    j1_title: "Master 2 — Systems and Network Administration",
+    j1_date: "2026 — ongoing",
+    j2_title: "Master 1 — Information Systems and Big Data",
+    j2_date: "Completed",
+    cta_title: "Let's work together",
+    cta_text: "An internship, a project, a question? I'm happy to answer.",
+    cta_write: "Write to me",
+    footer_visits: "visits",
+    theme: "Toggle theme",
+    language: "Language",
+  },
+  ar: {
+    place: "الرباط، المغرب",
+    hero_l1: "الأنظمة والشبكات",
+    hero_l2: "والأمن السيبراني",
+    hero_intro:
+      "طالب ماستر 2 في إدارة الأنظمة والشبكات في SupMTI، أتكوّن في تصميم البنى التحتية للشبكات وتأمينها، وقد أنجزت عدة تطبيقات ويب إلى جانب ذلك.",
+    nav_skills: "المهارات",
+    nav_journey: "المسار",
+    cta_projects: "عرض مشاريعي",
+    cta_cv: "تحميل سيرتي الذاتية",
+    stat_projects: "مشاريع",
+    stat_domains: "مجالات",
+    skills_title: "المهارات",
+    skills_sub: "ما أعمل به يوميًا، من الشبكات إلى تطوير الويب.",
+    cat_net: "الشبكات",
+    cat_sec: "الأمن السيبراني",
+    cat_dev: "التطوير",
+    cat_data: "البيانات والذكاء الاصطناعي",
+    view_all: "عرض جميع المشاريع",
+    journey_title: "المسار",
+    j1_title: "ماستر 2 — إدارة الأنظمة والشبكات",
+    j1_date: "2026 — مستمر",
+    j2_title: "ماستر 1 — نظم المعلومات والبيانات الضخمة",
+    j2_date: "مكتمل",
+    cta_title: "لنعمل معًا",
+    cta_text: "تدريب، مشروع، أو سؤال؟ يسعدني الرد.",
+    cta_write: "راسلني",
+    footer_visits: "زيارة",
+    theme: "تغيير المظهر",
+    language: "اللغة",
+  },
+  es: {
+    place: "Rabat, Marruecos",
+    hero_l1: "Sistemas, redes",
+    hero_l2: "y ciberseguridad",
+    hero_intro:
+      "Estudiante de Máster 2 en Administración de Sistemas y Redes en SupMTI, me formo en el diseño y la protección de infraestructuras de red, y he realizado varias aplicaciones web como complemento.",
+    nav_skills: "Competencias",
+    nav_journey: "Trayectoria",
+    cta_projects: "Ver mis proyectos",
+    cta_cv: "Descargar mi CV",
+    stat_projects: "Proyectos",
+    stat_domains: "Áreas",
+    skills_title: "Competencias",
+    skills_sub: "Con lo que trabajo a diario, de las redes al desarrollo web.",
+    cat_net: "Redes",
+    cat_sec: "Ciberseguridad",
+    cat_dev: "Desarrollo",
+    cat_data: "Datos e IA",
+    view_all: "Ver todos los proyectos",
+    journey_title: "Trayectoria",
+    j1_title: "Máster 2 — Administración de Sistemas y Redes",
+    j1_date: "2026 — en curso",
+    j2_title: "Máster 1 — Sistemas de Información y Big Data",
+    j2_date: "Finalizado",
+    cta_title: "Trabajemos juntos",
+    cta_text: "¿Unas prácticas, un proyecto, una pregunta? Encantado de responder.",
+    cta_write: "Escríbeme",
+    footer_visits: "visitas",
+    theme: "Cambiar tema",
+    language: "Idioma",
+  },
+  zh: {
+    place: "摩洛哥拉巴特",
+    hero_l1: "系统、网络",
+    hero_l2: "与网络安全",
+    hero_intro:
+      "SupMTI 系统与网络管理方向硕士二年级学生，专注学习网络基础设施的设计与安全加固，并另外完成了多个网络应用项目。",
+    nav_skills: "技能",
+    nav_journey: "经历",
+    cta_projects: "查看我的项目",
+    cta_cv: "下载我的简历",
+    stat_projects: "个项目",
+    stat_domains: "个领域",
+    skills_title: "技能",
+    skills_sub: "我日常使用的技术，从网络到网页开发。",
+    cat_net: "网络",
+    cat_sec: "网络安全",
+    cat_dev: "开发",
+    cat_data: "数据与人工智能",
+    view_all: "查看所有项目",
+    journey_title: "经历",
+    j1_title: "硕士二年级 — 系统与网络管理",
+    j1_date: "2026 — 至今",
+    j2_title: "硕士一年级 — 信息系统与大数据",
+    j2_date: "已完成",
+    cta_title: "一起合作吧",
+    cta_text: "实习、项目或任何问题？我很乐意回复。",
+    cta_write: "给我写信",
+    footer_visits: "次访问",
+    theme: "切换主题",
+    language: "语言",
+  },
+};
 
-const RECENT_UPDATES = [
-  { title: "Nouveau projet ajouté", detail: "Application Consulaire RCA (Laravel 12)" },
-  { title: "Mise à jour", detail: "SIEM Intelligent — rapport et présentation finalisés" },
-  { title: "Nouveau projet ajouté", detail: "ACL sur Réseau VLAN Multi-services (PFE)" },
+/* ---------- Compétences (noms de technos identiques dans toutes les langues) ---------- */
+
+const SKILLS = [
+  { key: "cat_net", icon: Network, items: ["Cisco IOS", "VLAN", "ACL", "FortiGate", "GNS3", "Zabbix"] },
+  { key: "cat_sec", icon: ShieldCheck, items: ["Snort IDS", "SIEM", "Kali Linux"] },
+  { key: "cat_dev", icon: Code, items: ["Laravel", "React", "PHP", "JavaScript", "Tailwind CSS"] },
+  { key: "cat_data", icon: Brain, items: ["Python", "Machine Learning", "Random Forest"] },
 ];
 
+/* ---------- Page ---------- */
+
 export default function HomePage() {
-  useDocumentTitle(null); // page d'accueil : garde juste "Astrel Zalla Ngodi"
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [notifOpen, setNotifOpen] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false); // ← état
+  useDocumentTitle(null);
+  const { t, lang } = useLanguage();
   const { theme, setTheme } = useTheme();
-  const { t } = useLanguage();
   const visitCount = useVisitCount();
+  const [searchOpen, setSearchOpen] = useState(false);
+
+  const h = (key) => (H[lang] && H[lang][key]) || H.fr[key];
+  const toggleTheme = () => setTheme(theme === "dark" ? "light" : "dark");
+  const ThemeIcon = theme === "dark" ? SunMedium : Moon;
+
+  // Défilement fluide vers les sections (#skills, #projects...)
+  useEffect(() => {
+    const previous = document.documentElement.style.scrollBehavior;
+    document.documentElement.style.scrollBehavior = "smooth";
+    return () => {
+      document.documentElement.style.scrollBehavior = previous;
+    };
+  }, []);
 
   return (
-    <div className="relative w-full">
-      {/* ===== BANNIÈRE PLEIN ÉCRAN ===== */}
-      <div className="relative w-full h-screen min-h-[640px] overflow-hidden">
-        <img
-          src={backgroundImage}
-          alt="Fond portfolio"
-          className="absolute inset-0 w-full h-full object-cover"
-        />
-
-        <div className="absolute inset-0 bg-black/60" />
-        <div className="absolute inset-0 bg-gradient-to-b from-slate-900/35 via-slate-900/5 to-slate-950/55" />
-        <div className="absolute inset-0 bg-gradient-to-r from-slate-900/45 via-slate-900/15 to-transparent" />
-
-        {/* Sidebar (masquée sur mobile) */}
-        <div
-          className={`hidden md:flex absolute top-6 bottom-6 left-4 lg:left-6 w-14 lg:w-16 flex-col items-center py-5 gap-1.5 rounded-full z-30 ${glass}`}
+    <div className="bg-white text-[#0d0e15] dark:bg-[#0d0e15] dark:text-white transition-colors">
+      {/* ===== Barre latérale (ordinateur) ===== */}
+      <aside className="hidden md:flex fixed inset-y-0 left-0 w-[72px] z-40 flex-col items-center py-5 gap-2 bg-white/90 dark:bg-[#0b0c14]/95 backdrop-blur-xl border-r border-black/5 dark:border-white/10">
+        <Link
+          to="/"
+          className="w-11 h-11 rounded-xl bg-[#191a23] dark:bg-white text-white dark:text-[#191a23] font-serif text-xl flex items-center justify-center mb-4"
         >
-          <SideLink to="/" active title="Accueil">
-            <Home size={18} />
-          </SideLink>
-          <SideIcon title="Rechercher un projet" onClick={() => setSearchOpen(true)}>
-            <Search size={18} />
-          </SideIcon>
-          <SideLink to="/projects" title="Voir tous les projets">
-            <FolderGit2 size={18} />
-          </SideLink>
-          <SideLink to="/blog" title={t("nav_blog")}>
-            <Newspaper size={18} />
-          </SideLink>
-
-          <div className="relative">
-            <SideIcon title="Notifications" onClick={() => setNotifOpen((v) => !v)}>
-              <Bell size={18} />
-            </SideIcon>
-            {notifOpen && (
-              <NotificationsPanel onClose={() => setNotifOpen(false)} />
-            )}
-          </div>
-
-          <Link to="/about" title={t("nav_about")}>
-            <img
-              src={AVATAR_IMAGE}
-              alt="Photo de profil"
-              className="w-9 h-9 rounded-full object-cover my-2 border-2 border-white/70 hover:border-white transition"
-            />
-          </Link>
-
-          <div className="flex-1" />
-
-          <LanguageSwitcher variant="dark" />
-
-          <SideExternal href={GITHUB_URL} title="GitHub">
-            <Github size={18} />
-          </SideExternal>
-          <SideExternal href={LINKEDIN_URL} title="LinkedIn" active>
-            <Linkedin size={18} />
-          </SideExternal>
-
-          <div className="w-6 h-px bg-white/25 my-1" />
-
-          <SideIcon title="Mode sombre" active={theme === "dark"} onClick={() => setTheme("dark")}>
-            <Moon size={16} />
-          </SideIcon>
-          <SideIcon title="Mode clair" active={theme === "light"} onClick={() => setTheme("light")}>
-            <SunMedium size={16} />
-          </SideIcon>
-        </div>
-
-        {/* Barre supérieure */}
-        <div className="absolute top-6 left-4 right-4 md:left-24 lg:left-28 md:right-6 flex items-center gap-3">
-          <Link
-            to="/projects"
-            className="h-12 lg:h-[52px] px-6 lg:px-7 rounded-full bg-[#191a23] text-white font-medium text-sm whitespace-nowrap flex-shrink-0 flex items-center justify-center hover:scale-105 transition"
-          >
-            {t("nav_projects")}
-          </Link>
-
-          <div
-            className={`hidden lg:flex items-center h-14 rounded-full flex-1 px-2 ${glass}`}
-          >
-            <FilterField icon={<MapPin size={15} />} label={t("filter_location")} value="Rabat, Maroc" />
-            <Divider />
-            <FilterField icon={<Code size={15} />} label={t("filter_stack")} value="React · Laravel" />
-            <Divider />
-            <FilterField icon={<Zap size={15} />} label={t("filter_passion")} value={t("filter_passion_value")} last />
-          </div>
-
-          <Link
-            to="/contact"
-            className="hidden sm:flex items-center justify-center h-12 lg:h-[52px] px-6 lg:px-7 rounded-full bg-white/90 text-[#191a23] font-medium text-sm whitespace-nowrap flex-shrink-0 hover:scale-105 transition"
-          >
-            {t("nav_contact")}
-          </Link>
-
-          {/* Bouton menu hamburger pour mobile */}
-          <button
-            onClick={() => setMobileMenuOpen(true)}
-            className="md:hidden w-12 h-12 rounded-full bg-white/20 backdrop-blur-sm text-white flex items-center justify-center hover:bg-white/30 transition"
-            aria-label="Ouvrir le menu"
-          >
-            <Menu size={24} />
-          </button>
-        </div>
-
-        {/* Titre & accroche */}
-        <div className="absolute top-28 md:top-36 lg:top-40 left-4 md:left-24 lg:left-28 right-4 lg:right-[420px]">
-          <h1 className="font-serif font-medium text-white leading-[1.05] text-4xl sm:text-5xl md:text-6xl lg:text-7xl">
-            {t("hero_title_line1")}
-            <br />
-            {t("hero_title_line2")}
-          </h1>
-          <p className="mt-5 max-w-sm text-white/75 text-sm leading-relaxed">
-            {t("hero_intro")}
-          </p>
-        </div>
-
-        {/* Carte projet (droite) — desktop uniquement */}
-        <div className="hidden lg:block absolute top-[34%] right-6 xl:right-10 z-10">
-          <StockFlowFeatureCard project={featured} />
-        </div>
-
-        {/* Carte à propos (gauche) — desktop uniquement */}
-        <div
-          className={`hidden lg:block absolute left-28 bottom-6 w-[320px] rounded-[28px] p-6 z-10 ${glassWhite}`}
-        >
-          <StatsCardContent />
-        </div>
-
-        {/* Compteur de visites réel (backend) — n'affiche rien tant que
-            l'API n'a pas répondu, pour éviter un chiffre à 0 trompeur */}
-        {visitCount && (
-          <div
-            className={`hidden lg:flex absolute right-10 bottom-6 items-center gap-1.5 rounded-full px-3.5 py-2 ${glassWhite}`}
-          >
-            <span className="text-xs font-semibold text-[#191a23]">{visitCount.total}</span>
-            <span className="text-xs text-[#5a5e6b]">visites</span>
-          </div>
-        )}
-      </div>
-
-      {/* ===== VERSION MOBILE / TABLETTE : cartes empilées en flux normal ===== */}
-      <div className="lg:hidden bg-[#12131c] px-5 sm:px-8 py-10 space-y-6">
-        <Link to={`/projects/${featured.slug}`} className={`block rounded-[26px] p-5 ${glassWhite}`}>
-          <FeatureCardContent project={featured} />
+          A
         </Link>
-        <div className={`rounded-[28px] p-6 ${glassWhite}`}>
-          <StatsCardContent />
-        </div>
-        {/* Recherche accessible aussi sur mobile */}
-        <button
-          onClick={() => setSearchOpen(true)}
-          className={`w-full flex items-center gap-2 rounded-full px-5 py-3 text-sm text-[#191a23] ${glassWhite}`}
-        >
-          <Search size={16} />
-          {t("search_placeholder")}
-        </button>
-        <div className="flex justify-center">
-          <LanguageSwitcher variant="light" />
-        </div>
-      </div>
 
-      {/* ===== RECHERCHE ===== */}
+        <RailItem to="/" active label={t("nav_home")}>
+          <Home size={19} />
+        </RailItem>
+        <RailItem to="/projects" label={t("nav_projects")}>
+          <FolderGit2 size={19} />
+        </RailItem>
+        <RailItem to="/blog" label={t("nav_blog")}>
+          <Newspaper size={19} />
+        </RailItem>
+        <RailItem onClick={() => setSearchOpen(true)} label={t("search_placeholder")}>
+          <Search size={19} />
+        </RailItem>
+
+        <div className="flex-1" />
+
+        <RailItem onClick={toggleTheme} label={h("theme")}>
+          <ThemeIcon size={19} />
+        </RailItem>
+        <LanguageMenu placement="right" label={h("language")} />
+        <Link to="/about" title={t("nav_about")} className="mt-2">
+          <img
+            src={profilePhoto}
+            alt="Astrel Zalla Ngodi"
+            className="w-11 h-11 rounded-full object-cover border-2 border-black/10 dark:border-white/20 hover:border-[#4c3bcf] transition"
+          />
+        </Link>
+      </aside>
+
+      {/* ===== Navigation du bas (téléphone) ===== */}
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 flex items-center justify-around py-2 bg-white/90 dark:bg-[#0b0c14]/95 backdrop-blur-xl border-t border-black/5 dark:border-white/10">
+        <RailItem to="/" active label={t("nav_home")} tooltip={false}>
+          <Home size={20} />
+        </RailItem>
+        <RailItem to="/projects" label={t("nav_projects")} tooltip={false}>
+          <FolderGit2 size={20} />
+        </RailItem>
+        <RailItem to="/blog" label={t("nav_blog")} tooltip={false}>
+          <Newspaper size={20} />
+        </RailItem>
+        <RailItem onClick={() => setSearchOpen(true)} label={t("search_placeholder")} tooltip={false}>
+          <Search size={20} />
+        </RailItem>
+        <Link to="/about" title={t("nav_about")}>
+          <img
+            src={profilePhoto}
+            alt="Astrel Zalla Ngodi"
+            className="w-10 h-10 rounded-full object-cover border-2 border-black/10 dark:border-white/20"
+          />
+        </Link>
+      </nav>
+
+      <main className="md:pl-[72px] pb-20 md:pb-0">
+        {/* ===== Barre du haut ===== */}
+        <header className="sticky top-0 z-30 backdrop-blur-xl bg-white/80 dark:bg-[#0d0e15]/80 border-b border-black/5 dark:border-white/10">
+          <div className="max-w-6xl mx-auto px-6 md:px-10 h-16 flex items-center justify-between">
+            <Link to="/" className="font-serif text-lg font-medium">
+              Astrel Zalla Ngodi
+            </Link>
+
+            <nav className="hidden md:flex items-center gap-1 text-sm">
+              <a href="#skills" className="px-4 py-2 rounded-full text-black/60 dark:text-white/60 hover:bg-black/5 dark:hover:bg-white/10 hover:text-black dark:hover:text-white transition">
+                {h("nav_skills")}
+              </a>
+              <a href="#projects" className="px-4 py-2 rounded-full text-black/60 dark:text-white/60 hover:bg-black/5 dark:hover:bg-white/10 hover:text-black dark:hover:text-white transition">
+                {t("nav_projects")}
+              </a>
+              <a href="#journey" className="px-4 py-2 rounded-full text-black/60 dark:text-white/60 hover:bg-black/5 dark:hover:bg-white/10 hover:text-black dark:hover:text-white transition">
+                {h("nav_journey")}
+              </a>
+              <a href="#contact" className="ml-2 px-5 py-2 rounded-full bg-[#0d0e15] text-white dark:bg-white dark:text-[#0d0e15] font-medium hover:scale-105 transition">
+                {t("nav_contact")}
+              </a>
+            </nav>
+
+            <div className="md:hidden flex items-center gap-1">
+              <LanguageMenu placement="below" label={h("language")} />
+              <RailItem onClick={toggleTheme} label={h("theme")} tooltip={false}>
+                <ThemeIcon size={19} />
+              </RailItem>
+            </div>
+          </div>
+        </header>
+
+        {/* ===== Hero ===== */}
+        <section className="relative overflow-hidden text-white">
+          <img src={backgroundImage} alt="" className="absolute inset-0 w-full h-full object-cover" />
+          <div className="absolute inset-0 bg-[#0b0c14]/88" />
+          <div className="absolute inset-0 bg-gradient-to-br from-[#4c3bcf]/25 via-transparent to-emerald-500/10" />
+
+          <div className="relative max-w-6xl mx-auto px-6 md:px-10 py-16 md:py-24">
+            <div className="grid lg:grid-cols-2 gap-14 items-center">
+              <div>
+                <div className="inline-flex items-center gap-2 text-xs font-medium rounded-full bg-white/10 border border-white/15 px-3.5 py-1.5 mb-6">
+                  <MapPin size={13} />
+                  {h("place")} · SupMTI
+                </div>
+                <h1 className="font-serif font-medium leading-[1.05] text-4xl sm:text-5xl lg:text-6xl">
+                  {h("hero_l1")}
+                  <br />
+                  <span className="bg-gradient-to-r from-[#8b7cf6] to-emerald-300 bg-clip-text text-transparent">
+                    {h("hero_l2")}
+                  </span>
+                </h1>
+                <p className="mt-6 max-w-lg text-white/70 text-base leading-relaxed">{h("hero_intro")}</p>
+
+                <div className="mt-8 flex flex-wrap items-center gap-3">
+                  <a
+                    href="#projects"
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white text-[#0d0e15] text-sm font-medium hover:scale-105 transition"
+                  >
+                    {h("cta_projects")}
+                    <ArrowRight size={16} />
+                  </a>
+                  <a
+                    href={CV_PATH}
+                    download
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-white/25 text-sm font-medium hover:bg-white/10 transition"
+                  >
+                    <Download size={16} />
+                    {h("cta_cv")}
+                  </a>
+                </div>
+
+                <div className="mt-10 flex items-center gap-8">
+                  <div>
+                    <div className="text-3xl font-bold">{PROJECTS.length}+</div>
+                    <div className="text-xs text-white/50 mt-0.5">{h("stat_projects")}</div>
+                  </div>
+                  <div className="w-px h-10 bg-white/15" />
+                  <div>
+                    <div className="text-3xl font-bold">{SKILLS.length}</div>
+                    <div className="text-xs text-white/50 mt-0.5">{h("stat_domains")}</div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Schéma animé du réseau sécurisé */}
+              <div className="rounded-[32px] bg-white/[0.07] backdrop-blur-xl border border-white/15 p-5 shadow-2xl">
+                <NetworkVisual />
+                <p className="text-center text-[11px] tracking-widest text-white/40 mt-2">
+                  VLAN · ACL · IDS · SIEM
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ===== Compétences ===== */}
+        <section id="skills" className="max-w-6xl mx-auto px-6 md:px-10 py-20 scroll-mt-16">
+          <SectionHeading label={h("skills_title")} title={h("skills_sub")} />
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {SKILLS.map((cat) => {
+              const Icon = cat.icon;
+              return (
+                <div
+                  key={cat.key}
+                  className="rounded-3xl bg-black/[0.03] dark:bg-white/[0.04] border border-black/10 dark:border-white/10 p-6"
+                >
+                  <div className="w-11 h-11 rounded-2xl bg-[#4c3bcf]/10 dark:bg-[#4c3bcf]/20 text-[#4c3bcf] dark:text-[#8b7cf6] flex items-center justify-center mb-4">
+                    <Icon size={20} />
+                  </div>
+                  <h3 className="font-semibold mb-3">{h(cat.key)}</h3>
+                  <div className="flex flex-wrap gap-1.5">
+                    {cat.items.map((item) => (
+                      <span
+                        key={item}
+                        className="text-xs px-2.5 py-1 rounded-full bg-black/5 dark:bg-white/10 text-black/70 dark:text-white/70"
+                      >
+                        {item}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+
+        {/* ===== Projets ===== */}
+        <section id="projects" className="max-w-6xl mx-auto px-6 md:px-10 pb-20 scroll-mt-16">
+          <SectionHeading label={t("projects_title")} title={t("projects_subtitle")} />
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {PROJECTS.map((project) => (
+              <ProjectCard key={project.slug} project={project} />
+            ))}
+          </div>
+          <div className="mt-10 text-center">
+            <Link
+              to="/projects"
+              className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-black/20 dark:border-white/20 text-sm font-medium hover:bg-black/5 dark:hover:bg-white/10 transition"
+            >
+              {h("view_all")}
+              <ArrowRight size={16} />
+            </Link>
+          </div>
+        </section>
+
+        {/* ===== Parcours ===== */}
+        <section id="journey" className="max-w-6xl mx-auto px-6 md:px-10 pb-20 scroll-mt-16">
+          <SectionHeading label={h("journey_title")} />
+          <div className="max-w-2xl space-y-6">
+            <TimelineItem title={h("j1_title")} meta={`SupMTI · ${h("j1_date")}`} active />
+            <TimelineItem title={h("j2_title")} meta={h("j2_date")} />
+          </div>
+        </section>
+
+        {/* ===== Contact ===== */}
+        <section id="contact" className="max-w-6xl mx-auto px-6 md:px-10 pb-20 scroll-mt-16">
+          <div className="relative overflow-hidden rounded-[36px] bg-[#191a23] text-white p-10 md:p-14">
+            <div className="absolute -top-24 -right-24 w-72 h-72 rounded-full bg-[#4c3bcf]/40 blur-3xl" />
+            <div className="absolute -bottom-24 -left-16 w-60 h-60 rounded-full bg-emerald-400/15 blur-3xl" />
+            <div className="relative max-w-xl">
+              <h2 className="font-serif text-3xl md:text-4xl font-medium mb-3">{h("cta_title")}</h2>
+              <p className="text-white/65 mb-8">{h("cta_text")}</p>
+              <div className="flex flex-wrap items-center gap-3">
+                <a
+                  href={`mailto:${EMAIL}`}
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white text-[#0d0e15] text-sm font-medium hover:scale-105 transition"
+                >
+                  <Mail size={16} />
+                  {h("cta_write")}
+                </a>
+                <Link
+                  to="/contact"
+                  className="px-6 py-3 rounded-full border border-white/25 text-sm font-medium hover:bg-white/10 transition"
+                >
+                  {t("nav_contact")}
+                </Link>
+                <a
+                  href={LINKEDIN_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-11 h-11 rounded-full border border-white/25 flex items-center justify-center hover:bg-white/10 transition"
+                  title="LinkedIn"
+                >
+                  <Linkedin size={18} />
+                </a>
+                <a
+                  href={GITHUB_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-11 h-11 rounded-full border border-white/25 flex items-center justify-center hover:bg-white/10 transition"
+                  title="GitHub"
+                >
+                  <Github size={18} />
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ===== Pied de page ===== */}
+        <footer className="max-w-6xl mx-auto px-6 md:px-10 pb-10 flex flex-wrap items-center justify-between gap-3 text-xs text-black/40 dark:text-white/40">
+          <span>© {new Date().getFullYear()} Astrel Zalla Ngodi</span>
+          {visitCount && (
+            <span>
+              {visitCount.total} {h("footer_visits")}
+            </span>
+          )}
+        </footer>
+      </main>
+
       {searchOpen && <SearchOverlay onClose={() => setSearchOpen(false)} />}
+    </div>
+  );
+}
 
-      {/* ===== MENU MOBILE ===== */}
-      {mobileMenuOpen && (
-        <MobileMenu
-          onClose={() => setMobileMenuOpen(false)}
-          onSearch={() => {
-            setMobileMenuOpen(false);
-            setSearchOpen(true);
-          }}
-        />
+/* ---------- Schéma animé : pare-feu au centre, paquets qui circulent ---------- */
+
+function NetworkVisual() {
+  const nodes = [
+    { id: "wan", x: 200, y: 34, r: 16, label: "WAN" },
+    { id: "fw", x: 200, y: 150, r: 28, label: "FW", main: true },
+    { id: "sw1", x: 66, y: 100, r: 18, label: "SW" },
+    { id: "sw2", x: 334, y: 100, r: 18, label: "SW" },
+    { id: "srv", x: 66, y: 235, r: 18, label: "SRV" },
+    { id: "ids", x: 334, y: 235, r: 18, label: "IDS" },
+    { id: "siem", x: 200, y: 270, r: 18, label: "SIEM" },
+  ];
+  const links = [
+    ["wan", "fw"],
+    ["fw", "sw1"],
+    ["fw", "sw2"],
+    ["sw1", "srv"],
+    ["sw2", "ids"],
+    ["fw", "siem"],
+  ];
+  const byId = Object.fromEntries(nodes.map((n) => [n.id, n]));
+
+  return (
+    <svg viewBox="0 0 400 304" className="w-full h-auto" role="img" aria-label="Network diagram">
+      {links.map(([a, b], i) => {
+        const from = byId[a];
+        const to = byId[b];
+        return (
+          <g key={`${a}-${b}`}>
+            <line
+              x1={from.x}
+              y1={from.y}
+              x2={to.x}
+              y2={to.y}
+              stroke="#8b7cf6"
+              strokeOpacity="0.45"
+              strokeWidth="1.5"
+              strokeDasharray="4 6"
+            >
+              <animate attributeName="stroke-dashoffset" from="0" to="-20" dur="1.6s" repeatCount="indefinite" />
+            </line>
+            <circle r="3.5" fill="#34d399">
+              <animateMotion
+                dur="2.6s"
+                begin={`${i * 0.45}s`}
+                repeatCount="indefinite"
+                path={`M${from.x} ${from.y} L${to.x} ${to.y}`}
+              />
+            </circle>
+          </g>
+        );
+      })}
+
+      {nodes.map((n) => (
+        <g key={n.id}>
+          {n.main && (
+            <circle cx={n.x} cy={n.y} r={n.r + 8} fill="none" stroke="#34d399" strokeOpacity="0.5">
+              <animate attributeName="r" values={`${n.r + 4};${n.r + 14};${n.r + 4}`} dur="2.4s" repeatCount="indefinite" />
+              <animate attributeName="stroke-opacity" values="0.6;0;0.6" dur="2.4s" repeatCount="indefinite" />
+            </circle>
+          )}
+          <circle
+            cx={n.x}
+            cy={n.y}
+            r={n.r}
+            fill="#12131c"
+            stroke={n.main ? "#34d399" : "#8b7cf6"}
+            strokeWidth="2"
+          />
+          <text
+            x={n.x}
+            y={n.y + 4}
+            textAnchor="middle"
+            fontSize={n.main ? 12 : 9}
+            fontWeight="600"
+            fill="#ffffff"
+          >
+            {n.label}
+          </text>
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+/* ---------- Barre latérale : éléments ---------- */
+
+const railButtonClass = (active) =>
+  `group relative w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 transition ${
+    active
+      ? "bg-[#4c3bcf] text-white shadow-lg shadow-[#4c3bcf]/30"
+      : "text-black/55 dark:text-white/60 hover:bg-black/5 dark:hover:bg-white/10 hover:text-black dark:hover:text-white"
+  }`;
+
+function Tooltip({ label }) {
+  return (
+    <span className="pointer-events-none absolute left-full ml-3 px-2.5 py-1 rounded-lg bg-[#191a23] text-white text-xs whitespace-nowrap opacity-0 group-hover:opacity-100 transition shadow-lg z-50">
+      {label}
+    </span>
+  );
+}
+
+function RailItem({ to, onClick, label, active, tooltip = true, children }) {
+  const content = (
+    <>
+      {children}
+      {tooltip && <Tooltip label={label} />}
+    </>
+  );
+  if (to) {
+    return (
+      <Link to={to} aria-label={label} className={railButtonClass(active)}>
+        {content}
+      </Link>
+    );
+  }
+  return (
+    <button onClick={onClick} aria-label={label} className={railButtonClass(active)}>
+      {content}
+    </button>
+  );
+}
+
+function LanguageMenu({ placement, label }) {
+  const { lang, setLang } = useLanguage();
+  const [open, setOpen] = useState(false);
+  const position = placement === "right" ? "left-full ml-3 bottom-0" : "right-0 top-full mt-2";
+
+  return (
+    <div className="relative">
+      <button onClick={() => setOpen((v) => !v)} aria-label={label} className={railButtonClass(false)}>
+        <Globe size={19} />
+        {placement === "right" && !open && <Tooltip label={label} />}
+      </button>
+      {open && (
+        <>
+          <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
+          <div className={`absolute ${position} w-40 bg-white text-[#191a23] rounded-2xl shadow-2xl p-1.5 z-50`}>
+            {LANGUAGES.map((l) => (
+              <button
+                key={l.code}
+                onClick={() => {
+                  setLang(l.code);
+                  setOpen(false);
+                }}
+                className={`w-full text-left px-3 py-2 rounded-xl text-sm transition ${
+                  lang === l.code ? "bg-black/5 font-semibold" : "hover:bg-black/[0.04]"
+                }`}
+              >
+                {l.label}
+              </button>
+            ))}
+          </div>
+        </>
       )}
     </div>
   );
 }
 
-/* ---------- Notifications ---------- */
+/* ---------- Composants de la page ---------- */
 
-function NotificationsPanel({ onClose }) {
+function SectionHeading({ label, title }) {
   return (
-    <div
-      className="absolute left-full ml-3 top-0 w-72 bg-white rounded-2xl shadow-2xl p-2 z-50"
-      onMouseLeave={onClose}
-    >
-      <div className="flex items-center justify-between px-3 py-2">
-        <span className="text-xs font-semibold text-[#191a23] uppercase tracking-wide">
-          Dernières mises à jour
-        </span>
-        <button onClick={onClose} className="text-[#191a23]/40 hover:text-[#191a23]">
-          <X size={14} />
-        </button>
-      </div>
-      {RECENT_UPDATES.map((n, i) => (
-        <div key={i} className="px-3 py-2.5 rounded-xl hover:bg-black/[0.04] transition">
-          <div className="text-xs font-semibold text-[#191a23]">{n.title}</div>
-          <div className="text-xs text-[#5a5e6b] mt-0.5">{n.detail}</div>
+    <div className="mb-10">
+      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#4c3bcf] dark:text-[#8b7cf6] mb-3">
+        {label}
+      </p>
+      {title && (
+        <h2 className="font-serif text-2xl md:text-3xl font-medium max-w-2xl leading-snug">{title}</h2>
+      )}
+    </div>
+  );
+}
+
+function TimelineItem({ title, meta, active }) {
+  return (
+    <div className="flex gap-4">
+      <div className="flex flex-col items-center">
+        <div
+          className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${
+            active
+              ? "bg-[#4c3bcf] text-white"
+              : "bg-black/5 dark:bg-white/10 text-black/50 dark:text-white/50"
+          }`}
+        >
+          <GraduationCap size={18} />
         </div>
-      ))}
+        <div className="flex-1 w-px bg-black/10 dark:bg-white/10 mt-2" />
+      </div>
+      <div className="pb-6">
+        <h3 className="font-semibold">{title}</h3>
+        <p className="text-sm text-black/50 dark:text-white/50 mt-1">{meta}</p>
+      </div>
+    </div>
+  );
+}
+
+function ProjectCard({ project }) {
+  const { t, lang } = useLanguage();
+  return (
+    <div className="group rounded-3xl bg-black/[0.03] dark:bg-white/[0.04] border border-black/10 dark:border-white/10 overflow-hidden hover:border-black/20 dark:hover:border-white/25 hover:-translate-y-1 transition flex flex-col">
+      <Link
+        to={`/projects/${project.slug}`}
+        className="block aspect-[16/10] bg-black/5 dark:bg-white/5 overflow-hidden"
+      >
+        {project.image ? (
+          <img
+            src={project.image}
+            alt={tp(project.title, lang)}
+            className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+          />
+        ) : (
+          <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-black/25 dark:text-white/25">
+            <ImageOff size={22} />
+            <span className="text-[11px]">{t("project_screenshot_soon")}</span>
+          </div>
+        )}
+      </Link>
+      <div className="p-5 flex flex-col flex-1">
+        <span className="inline-block w-fit text-[11px] font-medium tracking-wide uppercase text-[#4c3bcf] dark:text-[#8b7cf6] bg-[#4c3bcf]/10 dark:bg-[#4c3bcf]/15 px-2.5 py-1 rounded-full mb-3">
+          {tp(project.tag, lang)}
+        </span>
+        <Link to={`/projects/${project.slug}`} className="text-lg font-semibold mb-2 hover:underline">
+          {tp(project.title, lang)}
+        </Link>
+        <p className="text-sm text-black/55 dark:text-white/55 leading-relaxed flex-1">
+          {tp(project.summary, lang)}
+        </p>
+        <div className="flex items-center justify-between mt-5 pt-4 border-t border-black/10 dark:border-white/10">
+          <span className="text-xs text-black/50 dark:text-white/50">{project.stack}</span>
+          <div className="flex items-center gap-2">
+            <a
+              href={project.repoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              title={t("project_view_repo")}
+              className="w-8 h-8 rounded-full bg-black/5 dark:bg-white/10 flex items-center justify-center hover:bg-black/10 dark:hover:bg-white/20 transition"
+            >
+              <Github size={15} />
+            </a>
+            <Link
+              to={`/projects/${project.slug}`}
+              title={t("project_view_detail")}
+              className="w-8 h-8 rounded-full bg-black/5 dark:bg-white/10 flex items-center justify-center hover:bg-[#0d0e15] hover:text-white dark:hover:bg-white dark:hover:text-[#0d0e15] transition"
+            >
+              <ArrowUpRight size={15} />
+            </Link>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
@@ -286,7 +784,7 @@ function SearchOverlay({ onClose }) {
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-[24px] w-full max-w-lg overflow-hidden"
+        className="bg-white text-[#191a23] rounded-[24px] w-full max-w-lg overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center gap-3 px-5 py-4 border-b border-black/10">
@@ -296,22 +794,20 @@ function SearchOverlay({ onClose }) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t("search_placeholder")}
-            className="flex-1 outline-none text-sm text-[#191a23] placeholder:text-[#191a23]/40"
+            className="flex-1 outline-none text-sm placeholder:text-[#191a23]/40"
           />
           <button
             onClick={onClose}
             className="w-7 h-7 rounded-full bg-black/5 hover:bg-black/10 flex items-center justify-center transition flex-shrink-0"
-            aria-label="Fermer la recherche"
+            aria-label="Close"
           >
-            <X size={14} className="text-[#191a23]" />
+            <X size={14} />
           </button>
         </div>
 
         <div className="max-h-[60vh] overflow-y-auto p-2">
           {results.length === 0 && (
-            <p className="text-sm text-[#5a5e6b] text-center py-8">
-              {t("search_no_results", { query })}
-            </p>
+            <p className="text-sm text-[#5a5e6b] text-center py-8">{t("search_no_results", { query })}</p>
           )}
           {results.map((project) => (
             <Link
@@ -321,7 +817,7 @@ function SearchOverlay({ onClose }) {
               className="flex items-center justify-between gap-3 p-3.5 rounded-2xl hover:bg-black/[0.04] transition"
             >
               <div>
-                <div className="text-sm font-semibold text-[#191a23]">{tp(project.title, lang)}</div>
+                <div className="text-sm font-semibold">{tp(project.title, lang)}</div>
                 <div className="text-xs text-[#5a5e6b] mt-0.5">
                   {tp(project.tag, lang)} · {project.stack}
                 </div>
@@ -333,335 +829,4 @@ function SearchOverlay({ onClose }) {
       </div>
     </div>
   );
-}
-
-/* ---------- Carte StockFlow (glassmorphism avec découpe de coin, sans logo) ---------- */
-
-// Le clip-path est la seule propriété qui reste en style inline : Tailwind
-// n'a pas d'utilitaire pour un découpage de forme personnalisé en SVG path.
-const CARD_NOTCH_CLIP_PATH =
-  "path('M 65 0 L 330 0 C 365 0, 395 30, 395 65 L 395 355 C 395 390, 365 420, 330 420 L 195 420 C 175 420, 155 385, 145 355 C 130 305, 90 265, 40 252 C 10 245, 0 225, 0 205 L 0 65 C 0 30, 30 0, 65 0 Z')";
-
-function StockFlowFeatureCard({ project }) {
-  const { lang } = useLanguage();
-  return (
-    <Link
-      to={`/projects/${project.slug}`}
-      className="group block w-[395px] h-[420px] relative"
-    >
-      <div
-        className="absolute inset-0 bg-white/50 backdrop-blur-2xl backdrop-saturate-150 border border-white/50 shadow-[0_30px_60px_rgba(0,0,0,0.15)] pt-10 pr-9 pb-9 pl-10 text-[#171520] group-hover:-translate-y-1 transition"
-        style={{ clipPath: CARD_NOTCH_CLIP_PATH }}
-      >
-        {/* Bouton flèche */}
-        <div className="absolute top-9 right-9 w-11 h-11 rounded-full bg-[#171520] text-white flex items-center justify-center">
-          <ArrowUpRight size={18} />
-        </div>
-
-        {/* Titre + tag */}
-        <h3 className="text-[22px] font-bold mb-1.5 tracking-tight">{tp(project.title, lang)}</h3>
-        <div className="flex items-start gap-1.5 text-[#4b4656] text-[13.5px] font-medium mb-7">
-          <LayoutGrid size={15} className="mt-0.5 flex-shrink-0" />
-          <span>{project.stack}</span>
-        </div>
-
-        {/* Description */}
-        <p className="text-[13.5px] leading-[1.55] text-[#3d3847] mb-6 max-w-[95%]">
-          {tp(project.summary, lang)}
-        </p>
-
-        {/* Points clés, alignés à droite de la zone découpée */}
-        <div className="space-y-2.5 pl-[100px] pt-4 border-t border-black/10">
-          {tp(project.highlights, lang).map((h) => (
-            <div key={h} className="flex items-center gap-2 text-[13.5px] font-medium text-[#24212c]">
-              <CheckCircle2 size={16} className="text-[#4c3bcf] flex-shrink-0" />
-              <span>{h}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-    </Link>
-  );
-}
-
-/* ---------- Contenu des cartes (utilisé pour la version mobile) ---------- */
-
-function FeatureCardContent({ project }) {
-  const { lang } = useLanguage();
-  return (
-    <>
-      <div className="flex items-start justify-between">
-        <div>
-          <h3 className="m-0 text-[17px] font-semibold text-[#191a23]">{tp(project.title, lang)}</h3>
-          <div className="flex items-center gap-1 mt-1.5 text-[#6b6f7d] text-xs">
-            <MapPin size={13} />
-            <span>{project.stack}</span>
-          </div>
-        </div>
-        <div className="w-8 h-8 rounded-full bg-[#191a23] text-white flex items-center justify-center flex-shrink-0">
-          <ArrowUpRight size={16} />
-        </div>
-      </div>
-
-      <p className="text-[12.5px] text-[#5a5e6b] leading-relaxed my-3">{tp(project.summary, lang)}</p>
-
-      <div className="flex items-center gap-3 border-t border-black/10 pt-3 text-[11.5px] text-[#3d3f49] flex-wrap">
-        {tp(project.highlights, lang).map((h) => (
-          <span key={h} className="flex items-center gap-1">
-            <LayoutGrid size={13} /> {h}
-          </span>
-        ))}
-      </div>
-    </>
-  );
-}
-
-function StatsCardContent() {
-  const { t } = useLanguage();
-  return (
-    <>
-      <h3 className="m-0 text-[17px] font-semibold text-[#191a23]">
-        {t("stats_title")}
-      </h3>
-      <p className="text-[12.5px] text-[#5a5e6b] leading-relaxed my-2 mb-4">
-        {t("stats_text")}
-      </p>
-
-      <div className="flex items-center justify-between">
-        <div className="flex items-baseline gap-1.5">
-          <span className="text-[30px] font-bold text-[#191a23]">{PROJECTS.length}+</span>
-          <span className="text-xs text-[#5a5e6b]">{t("stats_count_label")}</span>
-        </div>
-
-        <div className="flex items-center">
-          <div className="flex mr-2.5">
-            {[AVATAR_IMAGE, AVATAR_2, AVATAR_3].map((src, i) => (
-              <img
-                key={src}
-                src={src}
-                alt=""
-                className="w-[30px] h-[30px] rounded-full object-cover border-2 border-white"
-                style={{ marginLeft: i === 0 ? 0 : -10 }}
-              />
-            ))}
-          </div>
-          <Link
-            to="/projects"
-            className="w-9 h-9 rounded-full bg-[#191a23] text-white flex items-center justify-center flex-shrink-0 hover:scale-105 transition"
-          >
-            <ArrowUpRight size={16} />
-          </Link>
-        </div>
-      </div>
-    </>
-  );
-}
-
-/* ---------- Menu mobile (sidebar en overlay) ---------- */
-function MobileMenu({ onClose, onSearch }) {
-  const { theme, setTheme } = useTheme();
-  const { t } = useLanguage();
-
-  return (
-    <>
-      {/* Overlay opaque */}
-      <div
-        className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm md:hidden"
-        onClick={onClose}
-      />
-      {/* Panneau latéral */}
-      <div className="fixed top-0 left-0 bottom-0 z-50 w-64 bg-white/90 backdrop-blur-xl border-r border-white/20 shadow-2xl md:hidden flex flex-col p-5 animate-slide-in-left">
-        <div className="flex items-center justify-between mb-6">
-          <span className="text-sm font-bold text-[#191a23]">Menu</span>
-          <button
-            onClick={onClose}
-            className="w-9 h-9 rounded-full bg-black/5 hover:bg-black/10 flex items-center justify-center transition"
-          >
-            <X size={18} className="text-[#191a23]" />
-          </button>
-        </div>
-
-        <nav className="flex-1 space-y-1">
-          <MobileLink to="/" onClick={onClose} icon={<Home size={18} />}>
-            Accueil
-          </MobileLink>
-          <MobileLink as="button" onClick={onSearch} icon={<Search size={18} />}>
-            Rechercher
-          </MobileLink>
-          <MobileLink to="/projects" onClick={onClose} icon={<FolderGit2 size={18} />}>
-            Projets
-          </MobileLink>
-          <MobileLink to="/blog" onClick={onClose} icon={<Newspaper size={18} />}>
-            {t("nav_blog")}
-          </MobileLink>
-          <MobileLink to="/about" onClick={onClose} icon={<img src={AVATAR_IMAGE} alt="Profil" className="w-5 h-5 rounded-full object-cover" />}>
-            {t("nav_about")}
-          </MobileLink>
-          <MobileLink to="/contact" onClick={onClose} icon={<Briefcase size={18} />}>
-            {t("nav_contact")}
-          </MobileLink>
-        </nav>
-
-        <hr className="border-black/10 my-4" />
-
-        <div className="space-y-3">
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-medium text-[#191a23]">Thème</span>
-            <div className="flex gap-1.5">
-              <button
-                onClick={() => setTheme("dark")}
-                className={`w-8 h-8 rounded-full flex items-center justify-center transition ${
-                  theme === "dark" ? "bg-[#191a23] text-white" : "bg-black/5 text-[#191a23]"
-                }`}
-              >
-                <Moon size={16} />
-              </button>
-              <button
-                onClick={() => setTheme("light")}
-                className={`w-8 h-8 rounded-full flex items-center justify-center transition ${
-                  theme === "light" ? "bg-[#191a23] text-white" : "bg-black/5 text-[#191a23]"
-                }`}
-              >
-                <SunMedium size={16} />
-              </button>
-            </div>
-          </div>
-
-          <div className="flex items-center justify-between">
-            <span className="text-sm font-medium text-[#191a23]">Langue</span>
-            <LanguageSwitcher variant="light" />
-          </div>
-
-          <div className="flex items-center gap-3 pt-2">
-            <a
-              href={GITHUB_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-9 h-9 rounded-full bg-black/5 hover:bg-black/10 flex items-center justify-center transition"
-            >
-              <Github size={18} className="text-[#191a23]" />
-            </a>
-            <a
-              href={LINKEDIN_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-9 h-9 rounded-full bg-black/5 hover:bg-black/10 flex items-center justify-center transition"
-            >
-              <Linkedin size={18} className="text-[#191a23]" />
-            </a>
-          </div>
-        </div>
-      </div>
-
-      <style>{`
-        @keyframes slide-in-left {
-          from { transform: translateX(-100%); }
-          to { transform: translateX(0); }
-        }
-        .animate-slide-in-left {
-          animation: slide-in-left 0.25s ease-out;
-        }
-      `}</style>
-    </>
-  );
-}
-
-// Composant lien pour le menu mobile
-function MobileLink({ to, onClick, icon, children, as = "link" }) {
-  const content = (
-    <>
-      <span className="w-6 flex items-center justify-center text-[#5a5e6b]">{icon}</span>
-      <span className="text-sm font-medium text-[#191a23]">{children}</span>
-    </>
-  );
-
-  if (as === "button") {
-    return (
-      <button
-        onClick={onClick}
-        className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-black/5 transition"
-      >
-        {content}
-      </button>
-    );
-  }
-
-  return (
-    <Link
-      to={to}
-      onClick={onClick}
-      className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover:bg-black/5 transition"
-    >
-      {content}
-    </Link>
-  );
-}
-
-/* ---------- Petits composants ---------- */
-
-function SideIcon({ children, active, subtle, onClick, title }) {
-  return (
-    <button
-      onClick={onClick}
-      title={title}
-      className={`w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 transition hover:bg-white/20 ${
-        active ? "bg-white text-[#191a23] hover:bg-white" : "text-white/85"
-      }`}
-    >
-      {children}
-    </button>
-  );
-}
-
-function SideLink({ children, active, to, title }) {
-  return (
-    <Link
-      to={to}
-      title={title}
-      className={`w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 transition hover:bg-white/20 ${
-        active ? "bg-white text-[#191a23] hover:bg-white" : "text-white/85"
-      }`}
-    >
-      {children}
-    </Link>
-  );
-}
-
-function SideExternal({ children, active, href, title }) {
-  return (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      title={title}
-      className={`w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0 transition hover:bg-white/20 ${
-        active ? "bg-white text-[#191a23] hover:bg-white" : "text-white/85"
-      }`}
-    >
-      {children}
-    </a>
-  );
-}
-
-function FilterField({ icon, label, value, last }) {
-  return (
-    <div
-      className={`flex items-center gap-2.5 px-5 flex-1 min-w-0 ${
-        last ? "justify-between" : "justify-start"
-      }`}
-    >
-      <span className="text-white/75">{icon}</span>
-      <div className="leading-tight">
-        <div className="text-[10.5px] text-white/70">{label}</div>
-        <div className="text-[13px] font-semibold text-white whitespace-nowrap">
-          {value}
-        </div>
-      </div>
-      <ChevronDown size={14} className="text-white/70 ml-auto" />
-    </div>
-  );
-}
-
-function Divider() {
-  return <div className="w-px h-6.5 bg-white/30" />;
 }
