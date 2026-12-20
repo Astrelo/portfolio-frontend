@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import backgroundImage from "../images/image.png";
+import backgroundImage from "../images/images.png";
 import profilePhoto from "../images/profile.png";
 import {
   Home,
