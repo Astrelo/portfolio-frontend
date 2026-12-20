@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import backgroundImage from "../images/image.png";
-import backgroundImage from "../images/images.png";
+import backgroundImage1 from "../images/images.png";
 import profilePhoto from "../images/profile.png";
 import {
   Home,
@@ -355,7 +355,7 @@ useEffect(() => {
 
         {/* ===== Hero ===== */}
         <section className="relative overflow-hidden text-white">
-          <img src={backgroundImage} alt="" className="absolute inset-0 w-full h-full object-cover" />
+          <img src={backgroundImage1} alt="" className="absolute inset-0 w-full h-full object-cover" />
           <div className="absolute inset-0 bg-[#0b0c14]/88" />
           <div className="absolute inset-0 bg-gradient-to-br from-[#4c3bcf]/25 via-transparent to-emerald-500/10" />
 
