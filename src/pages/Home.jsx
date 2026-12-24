@@ -36,7 +36,7 @@ import { useVisitCount } from "../hooks/useVisitCount.js";
 const GITHUB_URL = "https://github.com/Astrelo";
 const LINKEDIN_URL = "https://www.linkedin.com/in/astrel-du-chemin-zalla-ngodi-4b44a727a/";
 const EMAIL = "zallaastrel@gmail.com";
-const CV_PATH = "/CV_ZALLA_NGODI_Astrel.pdf";
+const CV_PATH = "/cv_zalla_astrel.pdf";
 
 /* ---------- Textes de cette page (5 langues) ---------- */
 
@@ -385,7 +385,7 @@ useEffect(() => {
                   </a>
                   <a
                     href={CV_PATH}
-                    download
+                    download="cv_zalla_astrel.pdf"
                     className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-white/25 text-sm font-medium hover:bg-white/10 transition"
                   >
                     <Download size={16} />
