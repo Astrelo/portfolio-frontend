@@ -84,6 +84,10 @@ export default function AboutPage() {
             href={CV_PATH}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={(e) => {
+              e.preventDefault();
+              window.open(CV_PATH, "_blank", "noopener,noreferrer");
+            }}
             className="flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#0d0e15] text-white dark:bg-white dark:text-[#0d0e15] font-medium text-sm hover:scale-105 transition"
           >
             <Eye size={16} />
