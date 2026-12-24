@@ -36,7 +36,7 @@ import { useVisitCount } from "../hooks/useVisitCount.js";
 const GITHUB_URL = "https://github.com/Astrelo";
 const LINKEDIN_URL = "https://www.linkedin.com/in/astrel-du-chemin-zalla-ngodi-4b44a727a/";
 const EMAIL = "zallaastrel@gmail.com";
-const CV_PATH = "/cv_zalla_astrel.pdf";
+const CV_PATH = "/CV_ZALLA_NGODI_Astrel.pdf";
 
 /* ---------- Textes de cette page (5 langues) ---------- */
 
